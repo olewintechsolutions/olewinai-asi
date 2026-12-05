@@ -1,205 +1,277 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>BMH Super Tool</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--a:#0089ff;--bg:#030b16;--tx:#cfe9ff;--dim:#6f93b5}
-body.light{--bg:#e9f2fb;--tx:#06304f;--dim:#4d6f8f}
+:root{--bg:#0b1220;--panel:#111a2b;--card:#152038;--line:#233250;--tx:#e6eefc;--dim:#8da2c4;--a:#0089ff;--ok:#22c58b;--bad:#ff5a6e}
+[data-theme=light]{--bg:#f3f6fb;--panel:#fff;--card:#fff;--line:#dbe3f0;--tx:#10213a;--dim:#5b6f8f}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--tx);font:13px/1.45 "Segoe UI",system-ui,sans-serif;overflow:hidden;background-image:linear-gradient(color-mix(in srgb,var(--a) 9%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--a) 9%,transparent) 1px,transparent 1px);background-size:36px 36px}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px);opacity:.45}
-body.light::after{opacity:.05}
-button,input,select{font:inherit;color:inherit}
-.btn{cursor:pointer;background:color-mix(in srgb,var(--a) 20%,transparent);border:1px solid var(--a);padding:6px 12px;font-size:12px}
-.btn:hover,.btn.on{background:var(--a);color:#fff}.btn:disabled{opacity:.5;cursor:default}
-.brand{letter-spacing:.3em;font-weight:700;color:var(--a);text-shadow:0 0 10px var(--a)}
-.card{position:relative;border:1px solid var(--a);background:color-mix(in srgb,var(--bg) 65%,transparent);backdrop-filter:blur(8px);box-shadow:0 0 30px color-mix(in srgb,var(--a) 40%,transparent),inset 0 0 30px color-mix(in srgb,var(--a) 12%,transparent)}
-.card::before,.win::before{content:"";position:absolute;left:-1px;top:-1px;width:16px;height:16px;border-left:3px solid var(--a);border-top:3px solid var(--a)}
-.card::after,.win::after{content:"";position:absolute;right:-1px;bottom:-1px;width:16px;height:16px;border-right:3px solid var(--a);border-bottom:3px solid var(--a)}
-input.in{width:100%;margin:5px 0;padding:10px 12px;background:transparent;border:1px solid color-mix(in srgb,var(--a) 55%,transparent);outline:none}
-input.in:focus{border-color:var(--a);box-shadow:0 0 10px var(--a)}
-#login{position:fixed;inset:0;display:grid;place-items:center;z-index:50;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--a) 18%,transparent),transparent 60%)}
-#login .card{width:min(380px,92vw);padding:26px}
-.reactor{width:60px;height:60px;margin:0 auto 12px;border-radius:50%;border:2px solid var(--a);box-shadow:0 0 20px var(--a),inset 0 0 14px var(--a);position:relative;animation:spin 6s linear infinite}
-.reactor::before{content:"";position:absolute;inset:11px;border-radius:50%;border:2px dashed var(--a)}.reactor::after{content:"";position:absolute;inset:23px;border-radius:50%;background:var(--a);box-shadow:0 0 16px var(--a)}
-@keyframes spin{to{transform:rotate(360deg)}}
-#app{display:none;height:100%;flex-direction:column}
-header{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid color-mix(in srgb,var(--a) 50%,transparent);background:color-mix(in srgb,var(--bg) 70%,transparent)}
-header .sp{flex:1}
-main{flex:1;display:flex;min-height:0}
-aside{width:230px;border-right:1px solid color-mix(in srgb,var(--a) 50%,transparent);padding:10px;overflow:auto;background:color-mix(in srgb,var(--bg) 70%,transparent)}
-.proj{cursor:pointer;border:1px solid color-mix(in srgb,var(--a) 40%,transparent);padding:6px 9px;margin-bottom:5px;display:flex;justify-content:space-between;gap:6px}
-.proj.on,.proj:hover{background:color-mix(in srgb,var(--a) 18%,transparent)}
-.col{flex:1;display:flex;flex-direction:column;padding:10px;gap:8px;min-width:0}
-.view{flex:1;position:relative;min-height:0}
-#grid{position:absolute;inset:0;display:grid;gap:10px}
-.cell{border:1px dashed color-mix(in srgb,var(--a) 35%,transparent)}
-.win{position:absolute;z-index:2;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--a);background:color-mix(in srgb,var(--bg) 58%,transparent);backdrop-filter:blur(6px);box-shadow:0 0 14px color-mix(in srgb,var(--a) 35%,transparent),inset 0 0 24px color-mix(in srgb,var(--a) 12%,transparent);transition:left .8s cubic-bezier(.7,0,.2,1),top .8s cubic-bezier(.7,0,.2,1),width .8s cubic-bezier(.7,0,.2,1),height .8s cubic-bezier(.7,0,.2,1),opacity .6s}
-.win.pending{opacity:.4}.win.max{z-index:30;opacity:1;box-shadow:0 0 50px var(--a),inset 0 0 40px color-mix(in srgb,var(--a) 18%,transparent)}
-.tb{display:flex;align-items:center;gap:6px;padding:4px 8px;border-bottom:1px solid color-mix(in srgb,var(--a) 45%,transparent);font-size:11px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
-.tb .t{flex:1;overflow:hidden;text-overflow:ellipsis;color:var(--a)}
-.tb button{background:none;border:1px solid color-mix(in srgb,var(--a) 50%,transparent);height:20px;font-size:11px;padding:0 6px;cursor:pointer}.tb button:hover{background:var(--a);color:#fff}
-.body{flex:1;overflow:auto;padding:8px 10px}.body pre{margin:0;white-space:pre-wrap;word-break:break-word;font:11px Consolas,monospace}
-.win.max .body pre{font-size:13px}.win.running .body pre::after{content:"▌";color:var(--a);animation:bl .7s steps(1) infinite}
-@keyframes bl{50%{opacity:0}}
-.bot{padding:4px 8px;border-top:1px solid color-mix(in srgb,var(--a) 45%,transparent);font-size:10px;color:var(--dim)}
-.bar{height:3px;background:color-mix(in srgb,var(--a) 20%,transparent);margin-top:3px}.bar i{display:block;height:100%;width:0;background:var(--a);box-shadow:0 0 8px var(--a)}
-.empty{grid-column:1/-1;grid-row:1/-1;display:grid;place-items:center;text-align:center;color:var(--dim);padding:20px}
-.msg{color:var(--dim);min-height:18px}
-.pbar{display:flex;gap:8px;align-items:center}.pbar input.in{margin:0;flex:1}
-#studio,#social{position:absolute;inset:0;display:none}
-#studio{display:none}#studio.show,#social.show{display:flex}
-.sb{width:180px;padding:8px;overflow:auto;border-right:1px solid color-mix(in srgb,var(--a) 40%,transparent)}
-.canvas{flex:1;position:relative;background-image:radial-gradient(color-mix(in srgb,var(--a) 35%,transparent) 1px,transparent 1px);background-size:20px 20px}
-.tools{display:flex;gap:6px;padding:8px;flex-wrap:wrap;border-bottom:1px solid color-mix(in srgb,var(--a) 40%,transparent);align-items:center}
-.post{border:1px solid color-mix(in srgb,var(--a) 40%,transparent);padding:8px;margin-bottom:8px}
-.badge{font-size:10px;padding:1px 6px;border:1px solid var(--a);margin-left:6px}
-.badge.ok{color:#2fe39a;border-color:#2fe39a}.badge.q{color:var(--dim)}
-@media(max-width:800px){aside{display:none}}
+body{background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+.spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;background:var(--a);color:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--tx);border:1px solid var(--line)}.btn:disabled{opacity:.5;cursor:default}
+.ibtn{width:36px;height:36px;display:grid;place-items:center;background:transparent;border:1px solid var(--line);border-radius:10px;cursor:pointer;flex:none}
+.in{width:100%;padding:11px 12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;outline:none;margin:5px 0}
+.in:focus{border-color:var(--a);box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 25%,transparent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+/* login */
+#login{position:fixed;inset:0;display:grid;place-items:center;padding:16px;overflow:auto;z-index:50;background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--a) 24%,transparent),transparent 55%),var(--bg)}
+.lc{width:min(400px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.02em}.logo .lg{width:32px;height:32px;border-radius:9px;background:var(--a);color:#fff;display:grid;place-items:center}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;margin:14px 0 8px}.seg button{flex:1;border:0;background:none;padding:8px;border-radius:8px;cursor:pointer}.seg button.on{background:var(--a);color:#fff}
+/* app shell */
+#app{display:none;height:100dvh;flex-direction:column}
+.top{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.sp{flex:1}.pname{color:var(--dim);margin-left:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:36vw}.who{color:var(--dim);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+#gp{height:3px;background:var(--line)}#gp i{display:block;height:100%;width:0;background:var(--a);transition:width .3s}
+.shell{flex:1;display:grid;grid-template-columns:340px 1fr;min-height:0}
+#left{border-right:1px solid var(--line);overflow:auto;background:var(--panel);padding:14px;display:flex;flex-direction:column;gap:14px}
+#main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.tabs{display:flex;gap:4px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.tabs button,.bnav button{display:flex;align-items:center;gap:6px;background:none;border:0;color:var(--dim);padding:8px 12px;border-radius:9px;cursor:pointer}
+.tabs button.on{background:color-mix(in srgb,var(--a) 18%,transparent);color:var(--a)}
+.pane{display:none;flex:1;min-height:0;overflow:auto;padding:12px}.pane.on{display:block}
+#pcode.on,#pprev.on{display:flex;flex-direction:column;gap:10px}
+.bnav{display:none;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.bnav button{flex:1;flex-direction:column;gap:2px;font-size:11px;padding:8px 2px}.bnav button.on{color:var(--a)}
+h4{margin:0 0 8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+/* composer */
+.comp{display:flex;gap:8px;align-items:flex-end}.comp textarea{flex:1;resize:none;min-height:64px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{border:1px solid var(--line);background:var(--bg);color:var(--dim);border-radius:99px;padding:5px 10px;font-size:12px;cursor:pointer}.chips button:hover{color:var(--a);border-color:var(--a)}
+.opts{display:flex;gap:10px;align-items:center;margin-top:8px;font-size:12px;color:var(--dim)}.opts select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 6px}
+.tl{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:10px;cursor:pointer;position:relative}.tl:hover{background:var(--bg)}
+.tl .tic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--bg);color:var(--dim)}
+.tl.running .tic{background:color-mix(in srgb,var(--a) 20%,transparent);color:var(--a)}.tl.done .tic{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.tl .tn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tl .ts{color:var(--dim)}.tl.done .ts{color:var(--ok)}.tl.running .ts{color:var(--a)}
+.proj{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;cursor:pointer}.proj.on,.proj:hover{border-color:var(--a)}
+/* agents */
+.ag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.ag{overflow:hidden;cursor:pointer;transition:border-color .2s,box-shadow .2s}.ag.pending{opacity:.55}
+.ag.running{border-color:var(--a);box-shadow:0 0 0 1px var(--a),0 0 26px color-mix(in srgb,var(--a) 25%,transparent)}
+.ah{display:flex;align-items:center;gap:9px;padding:11px 12px}.ah b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--a) 16%,transparent);color:var(--a)}
+.chip{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--dim);white-space:nowrap;display:inline-flex;gap:4px;align-items:center}
+.chip.running{color:var(--a);border-color:var(--a)}.chip.done{color:var(--ok);border-color:var(--ok)}
+.ap{margin:0;height:112px;overflow:hidden;font:11px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap;color:var(--dim);padding:0 12px;word-break:break-word}
+.af{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:11px;color:var(--dim)}.af .fl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48%}
+.pb{flex:1;height:4px;border-radius:9px;background:var(--line);overflow:hidden}.pb i{display:block;height:100%;width:0;background:var(--a)}
+.empty{text-align:center;color:var(--dim);padding:60px 16px}.empty .row{display:flex;justify-content:center;gap:10px;margin-bottom:14px;color:var(--a)}
+/* code */
+.cwrap{flex:1;min-height:300px;display:flex;gap:10px}
+.tree{width:210px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;flex:none}
+.tf{display:flex;gap:6px;align-items:center;color:var(--dim);font-size:12px;padding:6px 4px 2px}.tfi{display:flex;gap:6px;align-items:center;padding:5px 8px;border-radius:7px;cursor:pointer;font-size:12px;white-space:nowrap}.tfi:hover,.tfi.on{background:color-mix(in srgb,var(--a) 16%,transparent);color:var(--a)}.tfi.new{animation:fl 1s}
+@keyframes fl{from{background:color-mix(in srgb,var(--ok) 35%,transparent)}}
+.ed{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.edh{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:12px}.edh .sp{flex:1}
+.ec{flex:1;overflow:auto;padding:8px 0;font:12px/1.6 ui-monospace,Consolas,monospace}.ec div{white-space:pre;padding-right:14px}
+.ln{display:inline-block;width:42px;text-align:right;padding-right:12px;color:var(--dim);opacity:.6;user-select:none}
+.cur::after{content:"";display:inline-block;width:7px;height:14px;background:var(--a);vertical-align:text-bottom;animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.term{height:150px;overflow:auto;background:#060b14;color:#b7c7e6;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font:12px/1.55 ui-monospace,Consolas,monospace;flex:none}
+.term .c{color:#5db3ff}.term .o{color:#3ddc97}.term .d{color:#6f84a8}
+/* preview */
+.row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;flex:none}.row::-webkit-scrollbar{height:0}
+.row button{white-space:nowrap}
+#pcv{flex:1;min-height:420px;position:relative;border:1px solid var(--line);border-radius:14px;background:radial-gradient(color-mix(in srgb,var(--a) 28%,transparent) 1px,transparent 1px) 0 0/20px 20px,var(--panel);overflow:hidden}
+.bdg{position:absolute;left:10px;top:10px;z-index:3;font-size:12px;padding:4px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line)}.bdg.live{color:var(--ok);border-color:var(--ok)}.bdg.wf{color:var(--a);border-color:var(--a)}
+.post{padding:12px;margin-bottom:10px}.post .h{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+/* modal */
+#modal{display:none;position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);align-items:center;justify-content:center;padding:16px}#modal.on{display:flex}
+.mp{width:min(900px,100%);max-height:92dvh;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.mp pre{margin:0;overflow:auto;padding:14px;font:12px/1.55 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word;flex:1}
+@media(max-width:899px){
+ .shell{grid-template-columns:1fr}#left{display:none;border:0}body[data-view=build] #left{display:flex}body[data-view=build] #main{display:none}
+ .tabs{display:none}.bnav{display:flex}.pname{display:none}.who{max-width:40vw}
+ .cwrap{flex-direction:column;min-height:420px}.tree{width:auto;display:flex;gap:6px;overflow-x:auto;padding:6px}.tf{display:none}.tfi{border:1px solid var(--line)}
+ .term{height:120px}.ag-grid{grid-template-columns:1fr}#pcv{min-height:70dvh}.mp{max-height:100dvh;height:100dvh;border-radius:0}#modal{padding:0}
+}
 </style></head><body>
-<div id="login"><form class="card" id="lf" autocomplete="on">
-<div class="reactor"></div><h2 class="brand" style="text-align:center;margin:0 0 4px;font-size:17px">BMH SUPER TOOL</h2>
-<p style="text-align:center;font-size:11px;color:var(--dim);margin:0 0 14px;letter-spacing:.2em">AUTONOMOUS AGENT FACTORY</p>
-<div style="display:flex;margin-bottom:10px"><button type="button" class="btn on" id="m1" style="flex:1">Sign in</button><button type="button" class="btn" id="m2" style="flex:1">Create account</button></div>
+<div id="login"><form class="lc" id="lf">
+<div class="logo" style="justify-content:center;font-size:18px"><span class="lg" data-ic="zap"></span>BMH Super Tool</div>
+<p style="text-align:center;color:var(--dim);margin:6px 0 0">Autonomous AI agents that build your product</p>
+<div class="seg"><button type="button" class="on" id="m1">Sign in</button><button type="button" id="m2">Create account</button></div>
 <input class="in" id="em" type="email" placeholder="Email" autocomplete="username" required>
 <input class="in" id="pw" type="password" placeholder="Password (min 8 characters)" autocomplete="current-password" required minlength="8">
 <input class="in" id="pw2" type="password" placeholder="Confirm password" autocomplete="new-password" style="display:none">
-<label style="font-size:11px;color:var(--dim)"><input type="checkbox" id="show"> Show password</label>
-<div id="err" style="color:#ff5a6e;min-height:18px;font-size:12px;margin-top:4px"></div>
-<button class="btn" id="sub" style="width:100%;padding:10px">Authenticate</button>
-<p style="text-align:center;font-size:11px;color:var(--dim);margin:12px 0 0">Demo account: <b>demo@bmh.ai</b> / <b>BmhDemo#2026</b><br>or create your own (saved in this browser only)</p>
+<label style="font-size:12px;color:var(--dim)"><input type="checkbox" id="show"> Show password</label>
+<div id="err" style="color:var(--bad);min-height:20px;font-size:13px"></div>
+<button class="btn" id="sub" style="width:100%;padding:12px">Sign in</button>
+<p style="text-align:center;font-size:12px;color:var(--dim);margin:14px 0 0">Demo: <b>demo@bmh.ai</b> / <b>BmhDemo#2026</b><br>Accounts are saved in this browser only.</p>
 </form></div>
+
 <div id="app">
-<header><span class="brand">BMH SUPER TOOL</span>
-<button class="btn on" data-v="grid">Agent Grid</button><button class="btn" data-v="studio">Design Studio</button><button class="btn" data-v="social">Social Queue</button>
-<span class="sp"></span><span id="who" style="font-size:11px;color:var(--dim)"></span><select id="spd" class="btn"><option value="1">1x</option><option value="2">2x</option><option value="4">4x</option></select>
-<button class="btn" id="th">☀/☾</button><button class="btn" id="out">Logout</button></header>
-<main><aside><div class="brand" style="font-size:11px;margin-bottom:8px;letter-spacing:.2em">WORKSPACE</div><div id="projs"><div style="color:var(--dim)">No projects yet.</div></div></aside>
-<div class="col"><div class="view">
-<div id="grid"><div class="empty">Describe any business or app below. The planner decides how many agent windows are needed (5 to 14 here).</div></div>
-<div id="studio" class="card"><div class="sb"><div class="brand" style="font-size:11px;letter-spacing:.2em;margin-bottom:8px">SCREENS</div><div id="slist"></div></div>
-<div style="flex:1;display:flex;flex-direction:column;min-width:0"><div class="tools" id="tools"></div><div class="canvas" id="canvas"></div></div></div>
-<div id="social" class="card" style="flex-direction:column;padding:12px;overflow:auto"><div style="display:flex;align-items:center;margin-bottom:10px"><span class="brand" style="letter-spacing:.2em">SOCIAL QUEUE</span><span class="badge">Demo mode: webhook not connected</span></div><div id="posts" style="overflow:auto"></div></div>
-</div><div class="msg" id="msg"></div>
-<form class="pbar" id="pf"><input class="in" id="pr" placeholder="Describe any business or app: social network, e-commerce store, school, YouTube channel, small landing page, enterprise ERP…"><label style="white-space:nowrap"><input type="checkbox" id="auto"> Auto-post</label><button class="btn" id="go" style="padding:10px 16px">Build ⏎</button></form>
-</div></main></div>
+<header class="top"><div class="logo"><span class="lg" data-ic="zap"></span><span>BMH Super Tool</span></div><div id="pname" class="pname"></div><span class="sp"></span>
+<span id="who" class="who"></span><button class="ibtn" id="th" title="Theme" data-ic="sun"></button><button class="ibtn" id="out" title="Logout" data-ic="logout"></button></header>
+<div id="gp"><i></i></div>
+<div class="shell">
+<aside id="left">
+ <div><h4>What should we build?</h4>
+  <div class="comp"><textarea class="in" id="pr" placeholder="Describe any app or business: social network, online store, school, YouTube channel, ERP…"></textarea><button class="btn" id="send" title="Build" data-ic="send" style="height:44px;width:44px;padding:0"></button></div>
+  <div class="chips" id="chips"></div>
+  <div class="opts"><label><input type="checkbox" id="auto"> Auto-post to social</label><span class="sp"></span>Speed <select id="spd"><option value="1">1x</option><option value="2">2x</option><option value="4">4x</option></select></div></div>
+ <div><h4 id="tlh">Agent pipeline</h4><div id="tl"><div style="color:var(--dim);font-size:13px">Agents appear here once you start a build.</div></div></div>
+ <div><h4>Projects</h4><div id="projs"></div></div>
+</aside>
+<section id="main">
+ <nav class="tabs"><button data-v="agents" class="on"><i data-ic="grid"></i>Agents</button><button data-v="code"><i data-ic="code"></i>Code</button><button data-v="prev"><i data-ic="phone"></i>Preview</button><button data-v="social"><i data-ic="mega"></i>Social</button></nav>
+ <div id="pagents" class="pane on"><div id="empty" class="empty"><div class="row"><i data-ic="pen"></i><i data-ic="layout"></i><i data-ic="server"></i><i data-ic="database"></i><i data-ic="lock"></i><i data-ic="rocket"></i></div><b style="color:var(--tx)">No project yet</b><br>Type a prompt and the agents will plan, design, code, test and deploy it.</div><div class="ag-grid" id="aggrid"></div></div>
+ <div id="pcode" class="pane"><div class="cwrap"><div class="tree" id="tree"></div><div class="ed"><div class="edh"><i data-ic="file"></i><b id="edn">No file yet</b><span class="chip" id="eds"></span><span class="sp"></span><label style="color:var(--dim)"><input type="checkbox" id="fol" checked> Follow</label><button class="ibtn" id="edc" title="Copy" data-ic="copy" style="width:30px;height:30px"></button></div><div class="ec" id="ec"></div></div></div><div class="term" id="term"></div></div>
+ <div id="pprev" class="pane"><div class="row" id="pchips"></div><div class="row" id="pdev"></div><div class="row" id="pscr"></div><div id="pcv"></div></div>
+ <div id="psocial" class="pane"><div style="display:flex;align-items:center;margin-bottom:10px"><h4 style="margin:0">Social queue</h4><span class="chip" style="margin-left:10px">Demo: connect a webhook in the real server</span></div><div id="posts"></div></div>
+</section></div>
+<nav class="bnav"><button data-v="build" class="on"><i data-ic="msg"></i>Build</button><button data-v="agents"><i data-ic="grid"></i>Agents</button><button data-v="code"><i data-ic="code"></i>Code</button><button data-v="prev"><i data-ic="phone"></i>Preview</button><button data-v="social"><i data-ic="mega"></i>Social</button></nav>
+</div>
+<div id="modal"><div class="mp"><div class="edh" style="padding:12px 14px"><span class="ib" id="mic"></span><b id="mt"></b><span class="chip" id="mf"></span><span class="sp"></span><button class="ibtn" id="mcp" data-ic="copy"></button><button class="ibtn" id="mx" data-ic="x"></button></div><pre id="mb"></pre></div></div>
 <script>
-const $=s=>document.querySelector(s);let spd=1,run=0,busy=false,P=null,projects=[],view='grid',cells=[],wins=[],dev='iphone',sel=0;
-const sl=ms=>new Promise(r=>setTimeout(r,ms/spd));
-/* login: accounts are stored in THIS browser (localStorage) so the UI can be viewed without a server */
-const LS=window.localStorage;let mode='login',USER=null,lock=0,bad=0;
-const getU=()=>{try{return JSON.parse(LS.getItem('bmh_users')||'{}')}catch{return {}}};
-async function hashPw(pw,salt){const t=salt+pw;if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}let h=5381;for(const c of t)h=((h<<5)+h+c.charCodeAt(0))>>>0;return 'x'+h}
+const SYM={zap:'<path d="M13 2L3 14h9l-1 8 10-12h-9z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',code:'<path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/>',phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',mega:'<path d="M3 11v2a1 1 0 0 0 1 1h3l8 5V5L7 10H4a1 1 0 0 0-1 1z"/><path d="M19 8a5 5 0 0 1 0 8"/>',msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',folder:'<path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',x:'<path d="M18 6L6 18M6 6l12 12"/>',check:'<path d="M5 12l5 5 9-10"/>',loader:'<path d="M21 12a9 9 0 1 1-6.2-8.6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',spec:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',pen:'<path d="M12 19l7-7 3 3-7 7z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/>',layout:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',server:'<rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><path d="M6 7h.01M6 17h.01"/>',database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',activity:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',rocket:'<path d="M12 15l-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22 22 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/>',video:'<rect x="2" y="5" width="14" height="14" rx="2"/><path d="M16 10l6-3v10l-6-3z"/>',qa:'<circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/>',book:'<path d="M4 4a2 2 0 0 1 2-2h13v18H6a2 2 0 0 0-2 2z"/><path d="M4 20V4"/>',bars:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',term:'<path d="M4 17l6-5-6-5M12 19h8"/>'};
+document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute">'+Object.entries(SYM).map(([k,v])=>`<symbol id="i-${k}" viewBox="0 0 24 24">${v}</symbol>`).join('')+'</svg>');
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const ic=(n,c='')=>`<svg class="i ${c}"><use href="#i-${n}"/></svg>`;
+const hyd=()=>$$('[data-ic]').forEach(e=>{if(!e.firstChild)e.innerHTML=ic(e.dataset.ic)});hyd();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let spd=1,P=null,projects=[],view='build',busy=false,USER=null,dev='iphone',selScreen=0,selFile=null,logN=0,sigs={},modalA=null,mode='login',bad=0,lock=0;
+/* ---------- account (stored in this browser so the UI can be tried without a server) ---------- */
+const LS=window.localStorage,getU=()=>{try{return JSON.parse(LS.getItem('bmh_users')||'{}')}catch{return{}}};
+async function hashPw(pw,salt){const t=salt+pw;if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}let h=5381;for(const c of t)h=((h<<5)+h+c.charCodeAt(0))>>>0;return'x'+h}
 async function addUser(em,pw){const u=getU(),salt=Math.random().toString(36).slice(2);u[em]={salt,hash:await hashPw(pw,salt)};LS.setItem('bmh_users',JSON.stringify(u))}
-function setMode(m){mode=m;$('#m1').classList.toggle('on',m==='login');$('#m2').classList.toggle('on',m==='register');$('#pw2').style.display=m==='register'?'block':'none';$('#sub').textContent=m==='login'?'Authenticate':'Create account';$('#err').textContent=''}
-$('#m1').onclick=()=>setMode('login');$('#m2').onclick=()=>setMode('register');
-$('#show').onchange=e=>{$('#pw').type=$('#pw2').type=e.target.checked?'text':'password'};
+function setMode(m){mode=m;$('#m1').classList.toggle('on',m==='login');$('#m2').classList.toggle('on',m==='register');$('#pw2').style.display=m==='register'?'block':'none';$('#sub').textContent=m==='login'?'Sign in':'Create account';$('#err').textContent=''}
+$('#m1').onclick=()=>setMode('login');$('#m2').onclick=()=>setMode('register');$('#show').onchange=e=>{$('#pw').type=$('#pw2').type=e.target.checked?'text':'password'};
 $('#lf').onsubmit=async e=>{e.preventDefault();const em=$('#em').value.trim().toLowerCase(),pw=$('#pw').value,err=t=>$('#err').textContent=t;
  if(!/^\S+@\S+\.\S+$/.test(em))return err('Enter a valid email');if(pw.length<8)return err('Password must be at least 8 characters');
- if(Date.now()<lock)return err('Too many failed attempts. Wait a minute.');
- const u=getU();
+ if(Date.now()<lock)return err('Too many failed attempts. Wait a minute.');const u=getU();
  if(mode==='register'){if(pw!==$('#pw2').value)return err('Passwords do not match');if(u[em])return err('An account with this email already exists');await addUser(em,pw);return enter(em)}
- if(!u[em]||await hashPw(pw,u[em].salt)!==u[em].hash){if(++bad>=5){lock=Date.now()+6e4;bad=0}return err('Invalid email or password')}
- enter(em)};
-function enter(em){USER=em;LS.setItem('bmh_session',em);$('#login').style.display='none';$('#app').style.display='flex';$('#who').textContent=em+' · DEMO model';
- try{projects=JSON.parse(LS.getItem('bmh_proj_'+em)||'[]')}catch{projects=[]}P=null;renderProjs();setView('grid')}
+ if(!u[em]||await hashPw(pw,u[em].salt)!==u[em].hash){if(++bad>=5){lock=Date.now()+6e4;bad=0}return err('Invalid email or password')}enter(em)};
+function enter(em){USER=em;LS.setItem('bmh_session',em);$('#login').style.display='none';$('#app').style.display='flex';$('#who').textContent=em;
+ try{projects=JSON.parse(LS.getItem('bmh_proj_'+em)||'[]')}catch{projects=[]}P=null;renderProjs();setView(innerWidth<900?'build':'agents')}
 const saveProj=()=>{try{LS.setItem('bmh_proj_'+USER,JSON.stringify(projects))}catch{}};
-$('#out').onclick=()=>{LS.removeItem('bmh_session');location.reload()};$('#th').onclick=()=>document.body.classList.toggle('light');$('#spd').onchange=e=>spd=+e.target.value;
-(async()=>{if(!Object.keys(getU()).length)await addUser('demo@bmh.ai','BmhDemo#2026');const se=LS.getItem('bmh_session');if(se&&getU()[se])enter(se)})();
-/* views */
-document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
-function setView(v){view=v;document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
- $('#grid').style.display=v==='grid'?'grid':'none';$('#studio').classList.toggle('show',v==='studio');$('#social').classList.toggle('show',v==='social');
- if(v==='grid')layout();if(v==='studio')renderStudio();if(v==='social')renderSocial()}
-/* planner (simulated): picks a different number of agents per business size/type */
-const T=(a,b)=>a.map((t,i)=>[t,b[i]]);
-function plan(p){p=p.toLowerCase();let cat='generic',st;
- const base={spec:'Product Spec',design:'UI/UX Design',fe:'Frontend',be:'Backend API',db:'Database',auth:'Authentication',mon:'Monitoring',dep:'Deployment',sec:'Security Review',social:'Marketing & Social'};
- if(/small|simple|landing|portfolio|blog|local/.test(p)){cat='small';st=['spec','design','fe','dep','social']}
- else if(/enterprise|bank|erp|hospital|crm|large/.test(p)){cat='enterprise';st=['spec','design','fe','be','db','auth','sec','mon','dep','social','spec','mon','sec','dep']}
- else if(/social|chat|network|community/.test(p)){cat='social';st=['spec','design','fe','be','db','auth','sec','mon','dep','social']; st.splice(3,0,'be');}
- else if(/shop|commerce|store|market/.test(p)){cat='shop';st=['spec','design','fe','be','db','auth','pay','sec','mon','dep','social']}
- else if(/school|learn|educat|course|student/.test(p)){cat='edu';st=['spec','design','fe','be','db','auth','mon','social']}
- else if(/youtube|channel|ad |ads|advert|campaign|market/.test(p)){cat='ads';st=['spec','design','content','social','mon','dep']}
- else st=['spec','design','fe','be','db','auth','mon','dep','social'];
- const names={...base,pay:'Payments',content:'Content Strategy'};
- const seen={};return {cat,stages:st.map(k=>{seen[k]=(seen[k]||0)+1;return{key:k,title:names[k]+(seen[k]>1?' II':''),kind:k==='design'?'design':k==='social'?'social':'text',out:'',status:'pending'}})}}
-/* content generators (simulated demo data) */
-const NM=p=>p.replace(/^(create|build|make|i need|develop)\s+(a|an|me a)?\s*/i,'').slice(0,40)||'My App';
-const TXT={
-spec:(n,c)=>`PRODUCT SPEC - ${n}\nGoal: launch a production-ready ${c} product\nPersonas: visitor, member, admin\nPlatforms: iOS, Android, web, desktop\nNFRs: p95 < 200ms, 99.9% uptime, WCAG AA, GDPR\nDeliverables: UX, frontend, API, DB, auth, ops, GTM`,
-fe:(n)=>`// ${n} - frontend (Next.js)\nexport default function Home(){\n  const items=useSWR("/api/items");\n  return <Layout><Hero/><Grid data={items}/></Layout>;\n}\n// responsive, PWA, lazy routes, a11y checked`,
-be:(n)=>`// ${n} - API\napp.get("/api/items",auth,async(req,res)=>{\n  res.json(await db.item.findMany({take:50}));\n});\napp.post("/api/items",auth,validate,create);\n// rate limit, cache, OpenAPI docs`,
-db:(n)=>`-- ${n} schema\nCREATE TABLE users(id UUID PRIMARY KEY,email TEXT UNIQUE,role TEXT);\nCREATE TABLE items(id UUID PRIMARY KEY,owner UUID REFERENCES users(id),title TEXT,meta JSONB);\nCREATE INDEX ON items(owner);\n-- migrations: 9, seeds: 500 rows`,
-auth:()=>`AUTH\nargon2 password hashing\nJWT 15m + refresh cookie (httpOnly)\nOAuth: Google, GitHub, Apple\nTOTP MFA, RBAC, brute-force lock\nEvery generated app gets its own login page`,
-pay:()=>`PAYMENTS\nStripe checkout + webhooks\nCart, taxes, coupons, refunds\nPCI scope: hosted fields only\nIdempotent order creation`,
-sec:()=>`SECURITY REVIEW\nSAST: 0 critical | deps: 0 critical\nCSP + HSTS enabled, CSRF protected\nPII encrypted at rest\nVerdict: APPROVED`,
-mon:()=>`MONITORING\nMetrics: req/s, error rate, p95, DB pool\nAlerts: error>1% 5m, cpu>85%\nTracing: OpenTelemetry -> Grafana\nStatus page + on-call rota`,
-dep:()=>`DEPLOYMENT\nDocker -> blue-green on Kubernetes\nCI: lint, unit, e2e, load test\nCDN + autoscaling + daily backups\nRollback in < 2 min`,
-content:(n)=>`CONTENT STRATEGY - ${n}\nPillars: education, behind-the-scenes, offers\nCadence: 4 shorts/week, 2 long videos\nSEO: 40 keywords, titles, thumbnails\nAnalytics: CTR, watch time, conversions`};
+$('#out').onclick=()=>{LS.removeItem('bmh_session');location.reload()};
+const setTheme=t=>{document.documentElement.dataset.theme=t;LS.setItem('bmh_theme',t);$('#th').innerHTML=ic(t==='dark'?'sun':'moon')};
+$('#th').onclick=()=>setTheme(document.documentElement.dataset.theme==='light'?'dark':'light');setTheme(LS.getItem('bmh_theme')||'dark');
+$('#spd').onchange=e=>spd=+e.target.value;
+/* ---------- agents catalogue + planner ---------- */
+const CAT={spec:['Product Spec','spec','SPEC.md','text',[]],design:['UI/UX Design','pen','screens/','design',['spec']],fe:['Frontend','layout','app/page.jsx','text',['design']],be:['Backend API','server','server/routes.js','text',['spec']],db:['Database','database','db/schema.sql','text',['spec']],auth:['Authentication','lock','server/auth.js','text',['be','db']],pay:['Payments','card','server/payments.js','text',['be']],qa:['QA & Tests','qa','tests/e2e.spec.js','text',['fe','be']],sec:['Security Review','shield','SECURITY.md','text',['fe','be','auth']],mon:['Monitoring','activity','ops/monitoring.yml','text',['be']],analytics:['Analytics','bars','ops/analytics.md','text',['fe']],docs:['Documentation','book','docs/README.md','text',['be','fe']],dep:['Deployment','rocket','Dockerfile','text',['sec','mon']],content:['Content Strategy','video','marketing/plan.md','text',['spec']],social:['Marketing & Social','mega','marketing/posts.md','social',['dep']]};
+function plan(p){p=p.toLowerCase();let cat='generic',k;
+ if(/small|simple|landing|portfolio|blog|local/.test(p)){cat='small';k=['spec','design','fe','dep','social']}
+ else if(/enterprise|bank|erp|hospital|crm|large/.test(p)){cat='enterprise';k=['spec','design','fe','be','db','auth','pay','qa','sec','mon','analytics','docs','dep','social']}
+ else if(/social|chat|network|community/.test(p)){cat='social';k=['spec','design','fe','be','db','auth','qa','sec','mon','dep','social']}
+ else if(/shop|commerce|store|market/.test(p)){cat='shop';k=['spec','design','fe','be','db','auth','pay','qa','sec','mon','dep','social']}
+ else if(/school|learn|educat|course|student/.test(p)){cat='edu';k=['spec','design','fe','be','db','auth','mon','dep','social']}
+ else if(/youtube|channel|ad |ads|advert|campaign/.test(p)){cat='ads';k=['spec','design','content','analytics','social']}
+ else k=['spec','design','fe','be','db','auth','mon','dep','social'];return{cat,keys:k}}
+const NM=p=>{let n=p.replace(/^(please\s+)?(create|build|make|i need|i want|develop)\s+(?:(?:me\s+)?(?:an|a)\s+)?/i,'').replace(/[.!?]+$/,'').trim().slice(0,36)||'My App';return n.charAt(0).toUpperCase()+n.slice(1)};
+const ENT={social:'post',shop:'product',edu:'course',ads:'campaign',small:'page',enterprise:'order',generic:'item'};
 const FEATS={social:['Feed','Reels','Chat','Profile'],shop:['Shoes','Watches','Bags','Audio'],edu:['Math','Coding','Design','Languages'],ads:['Campaign','Reach','CTR','Spend'],small:['About','Menu','Gallery','Contact'],enterprise:['Orders','Staff','Reports','Billing'],generic:['Overview','Tasks','Reports','Team']};
 const COL={social:'#7c4dff',shop:'#ff7a00',edu:'#00b37a',ads:'#e8308a',small:'#0089ff',enterprise:'#2a6df4',generic:'#0089ff'};
 function screens(n,c){const col=COL[c]||'#0089ff',f=FEATS[c]||FEATS.generic;
  const css=`<style>*{box-sizing:border-box;margin:0;font-family:system-ui,sans-serif}body{min-height:100vh;background:#f5f7fb;color:#18202b;display:flex;flex-direction:column}.c{background:${col};color:#fff}.p{padding:18px}.btn{display:block;background:${col};color:#fff;text-align:center;padding:14px;border-radius:12px;font-weight:600;margin-top:14px}.card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.08);margin-bottom:12px}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}.t{padding:38px 18px 14px;font-weight:700;display:flex;justify-content:space-between}</style>`;
  const tiles=f.map((x,i)=>`<div class="card"><div style="height:70px;border-radius:10px;background:linear-gradient(135deg,${col},#fff3);margin-bottom:8px"></div><b>${x}</b><div style="font-size:12px;color:#6b7686">Tap to open</div></div>`).join('');
  const set=(name,body)=>`=====SCREEN: ${name}=====\n<!DOCTYPE html><html><head>${css}</head><body>${body}</body></html>\n`;
- return set('Splash',`<div class="c" style="flex:1;display:grid;place-items:center;text-align:center"><div><div style="font-size:64px">⚡</div><h1>${n}</h1><p style="opacity:.8">Welcome</p></div></div>`)+
- set('Intro',`<div class="p" style="flex:1;display:flex;flex-direction:column;justify-content:center"><div style="font-size:54px">🚀</div><h1 style="margin:10px 0">Everything for ${n}</h1><p style="color:#6b7686">Fast, secure and beautiful on every device.</p><div class="btn">Get started</div></div>`)+
+ return set('Splash',`<div class="c" style="flex:1;display:grid;place-items:center;text-align:center"><div><div style="font-size:64px"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg></div><h1>${n}</h1><p style="opacity:.8">Welcome</p></div></div>`)+
+ set('Intro',`<div class="p" style="flex:1;display:flex;flex-direction:column;justify-content:center"><div style="font-size:54px"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15l-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22 22 0 0 1-4 2z"/></svg></div><h1 style="margin:10px 0">Everything for ${n}</h1><p style="color:#6b7686">Fast, secure and beautiful on every device.</p><div class="btn">Get started</div></div>`)+
  set('Login',`<div class="p" style="flex:1;display:flex;flex-direction:column;justify-content:center"><h1>Sign in</h1><div class="card" style="margin-top:16px">Email<br><br>Password</div><div class="btn">Login</div><p style="text-align:center;margin-top:14px;color:#6b7686">Create account · Forgot password</p></div>`)+
  set('Home',`<div class="c t"><span>${n}</span><span>☰</span></div><div class="p"><div class="g">${tiles}</div></div>`)+
  set('Detail',`<div style="height:220px" class="c"></div><div class="p"><h2>${f[0]} item</h2><p style="color:#6b7686;margin-top:6px">A detailed description generated by the content agent.</p><div class="btn">Primary action</div></div>`)+
  set('Settings',`<div class="c t"><span>Settings</span></div><div class="p">${['Account','Notifications','Privacy','Appearance','Help'].map(x=>`<div class="card" style="display:flex;justify-content:space-between"><span>${x}</span><span>›</span></div>`).join('')}</div>`)};
 const POSTS=(n)=>[['X / Twitter',`Introducing ${n}. Built end to end by AI agents. Try it today.`],['Instagram Reels','Script: 0-3s hook, 3-12s demo, 12-15s call to action. Caption + 5 hashtags.'],['YouTube Shorts','Script: "I built a full app in minutes" - screen recording of the agent grid.'],['LinkedIn',`We just launched ${n}. Here is what we learned building it with a team of AI agents.`],['X / Twitter','Thread: 5 lessons from shipping in one day.'],['Instagram Reels','Behind the scenes: watch the agents build the UI live.']];
-function content(s,c,n){if(s.kind==='design')return screens(n,c);
- if(s.kind==='social')return POSTS(n).map(p=>`=====POST: ${p[0]}=====\n${p[1]}\n`).join('');return (TXT[s.key]||TXT.spec)(n,c)}
-/* grid */
-function buildGrid(){const g=$('#grid');g.innerHTML='';cells=[];wins=[];const n=P.stages.length,cols=Math.ceil(Math.sqrt(n)),rows=Math.ceil(n/cols);
- g.style.gridTemplateColumns=`repeat(${cols},1fr)`;g.style.gridTemplateRows=`repeat(${rows},1fr)`;
- P.stages.forEach((s,i)=>{const c=document.createElement('div');c.className='cell';g.appendChild(c);cells.push(c)});
- P.stages.forEach((s,i)=>{const w=document.createElement('div');w.className='win pending';
-  w.innerHTML=`<div class="tb"><span>${String(i+1).padStart(2,'0')}</span><span class="t">${s.title}</span><button title="Copy">⧉</button><button title="Expand">⤢</button></div><div class="body"><pre></pre></div><div class="bot"><div class="st">${s.kind.toUpperCase()} · Standby</div><div class="bar"><i></i></div></div>`;
-  g.appendChild(w);w.pre=w.querySelector('pre');w.st=w.querySelector('.st');w.bar=w.querySelector('.bar i');
-  w.querySelector('button[title=Copy]').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(s.out);
-  w.querySelector('button[title=Expand]').onclick=()=>{if(!busy){const m=w.classList.contains('max');wins.forEach((x,k)=>pos(k,0));if(!m)pos(i,1)}};wins.push(w)});layout()}
-function pos(i,max){const w=wins[i],g=$('#grid');w.classList.toggle('max',!!max);
- if(max){w.style.left=0;w.style.top=0;w.style.width=g.clientWidth+'px';w.style.height=g.clientHeight+'px'}
- else{const c=cells[i];w.style.left=c.offsetLeft+'px';w.style.top=c.offsetTop+'px';w.style.width=c.offsetWidth+'px';w.style.height=c.offsetHeight+'px'}}
-function layout(){if(view!=='grid')return;wins.forEach((w,i)=>{if(!w.classList.contains('max'))pos(i,0)})}
-addEventListener('resize',layout);
-async function typeTo(w,s,txt,id){w.pre.textContent='';const step=s.kind==='design'?14:3;let i=0;
- while(i<txt.length){if(id!==run)return;i+=step;s.out=txt.slice(0,i);w.pre.textContent=s.out;w.parentNode&&(w.querySelector('.body').scrollTop=1e9);w.bar.style.width=Math.min(100,i/txt.length*100)+'%';await sl(16)}
- s.out=txt;w.pre.textContent=txt}
-async function build(prompt){const id=++run;busy=true;$('#go').disabled=true;const n=NM(prompt);setView('grid');
- $('#msg').textContent='Planner agent is designing the agent team…';await sl(900);
- const pl=plan(prompt);P={name:n,cat:pl.cat,stages:pl.stages,posts:[]};projects.unshift({name:n,p:P,done:false});renderProjs();buildGrid();
- $('#msg').textContent=`Planner chose ${P.stages.length} agents for a ${pl.cat} project`;await sl(1200);
- for(let i=0;i<P.stages.length;i++){if(id!==run)return;const s=P.stages[i],w=wins[i];
-  $('#msg').textContent=`Agent ${i+1}/${P.stages.length}: ${s.title}`;w.classList.remove('pending');w.classList.add('running');pos(i,1);await sl(900);
-  w.st.textContent=s.kind.toUpperCase()+' · Generating…';await typeTo(w,s,content(s,P.cat,n),id);
-  w.classList.remove('running');w.st.textContent=s.kind.toUpperCase()+' · Completed ✔';s.status='done';await sl(500);pos(i,0);await sl(900)}
- P.posts=POSTS(n).map(p=>({platform:p[0],text:p[1],status:'queued'}));
- if($('#auto').checked)P.posts.forEach(p=>p.status='published');
- projects[0].done=true;saveProj();renderProjs();$('#msg').textContent='✔ Complete — '+n+(P.stages.some(s=>s.kind==='design')?'. Open Design Studio to preview on devices.':'');busy=false;$('#go').disabled=false}
-$('#pf').onsubmit=e=>{e.preventDefault();const v=$('#pr').value.trim();if(v&&!busy){$('#pr').value='';build(v)}};
-function renderProjs(){$('#projs').innerHTML=projects.map((x,i)=>`<div class="proj ${x.p===P?'on':''}" data-i="${i}"><span>${x.name}</span><small>${x.done?'✔':'…'}</small></div>`).join('')||'<div style="color:var(--dim)">No projects yet.</div>';
- document.querySelectorAll('.proj[data-i]').forEach(e=>e.onclick=()=>{if(busy)return;P=projects[+e.dataset.i].p;buildGrid();P.stages.forEach((s,i)=>{wins[i].classList.remove('pending');wins[i].pre.textContent=s.out;wins[i].bar.style.width='100%';wins[i].st.textContent=s.kind.toUpperCase()+' · Completed ✔'});setView('grid');renderProjs()})}
-/* design studio with real device frames */
+
+const TPL={
+spec:(N,E,e,c)=>`# ${N} - Product Spec\n\nGoal\n  Launch a production-ready ${c} product for web, iOS and Android.\n\nUsers\n  - Visitor: browses without an account\n  - Member: signs in, creates and manages ${e}s\n  - Admin: moderates content, sees analytics\n\nCore features\n${(FEATS[c]||FEATS.generic).map(x=>'  - '+x).join('\n')}\n\nNon-functional\n  - p95 latency < 200 ms, 99.9% uptime\n  - WCAG AA, GDPR, data encrypted at rest\n\nMilestones\n  1. UX + API contract   2. Build   3. QA + security   4. Launch`,
+fe:(N,E,e)=>`// app/page.jsx  -  ${N}\nimport { useEffect, useState } from "react";\nimport Layout from "@/components/Layout";\nimport ${E}Card from "@/components/${E}Card";\n\nexport default function Home() {\n  const [items, setItems] = useState([]);\n  const [loading, setLoading] = useState(true);\n\n  useEffect(() => {\n    fetch("/api/${e}s")\n      .then((r) => r.json())\n      .then(setItems)\n      .finally(() => setLoading(false));\n  }, []);\n\n  return (\n    <Layout title="${N}">\n      {loading ? <Skeleton /> : items.map((i) => (\n        <${E}Card key={i.id} {...i} />\n      ))}\n    </Layout>\n  );\n}`,
+be:(N,E,e)=>`// server/routes.js  -  ${N} API\nconst router = require("express").Router();\nconst { z } = require("zod");\nconst { requireAuth } = require("./auth");\nconst db = require("./db");\n\nconst schema = z.object({ title: z.string().min(1), body: z.string().optional() });\n\nrouter.get("/${e}s", async (req, res) => {\n  const rows = await db.${e}.findMany({ take: 50, orderBy: { createdAt: "desc" } });\n  res.json(rows);\n});\n\nrouter.post("/${e}s", requireAuth, async (req, res) => {\n  const data = schema.parse(req.body);\n  const row = await db.${e}.create({ data: { ...data, ownerId: req.user.id } });\n  res.status(201).json(row);\n});\n\nmodule.exports = router;`,
+db:(N,E,e)=>`-- db/schema.sql  -  ${N}\nCREATE TABLE users (\n  id          UUID PRIMARY KEY,\n  email       TEXT UNIQUE NOT NULL,\n  pass_hash   TEXT NOT NULL,\n  role        TEXT DEFAULT 'member',\n  created_at  TIMESTAMPTZ DEFAULT now()\n);\n\nCREATE TABLE ${e}s (\n  id          UUID PRIMARY KEY,\n  owner_id    UUID REFERENCES users(id) ON DELETE CASCADE,\n  title       TEXT NOT NULL,\n  body        TEXT,\n  status      TEXT DEFAULT 'active',\n  created_at  TIMESTAMPTZ DEFAULT now()\n);\n\nCREATE INDEX idx_${e}s_owner ON ${e}s(owner_id, created_at DESC);`,
+auth:(N)=>`// server/auth.js  -  ${N}\nconst argon2 = require("argon2");\nconst jwt = require("jsonwebtoken");\n\nasync function register(email, password) {\n  const hash = await argon2.hash(password);\n  return db.user.create({ data: { email, passHash: hash } });\n}\n\nasync function login(email, password) {\n  const user = await db.user.findUnique({ where: { email } });\n  if (!user || !(await argon2.verify(user.passHash, password)))\n    throw new Error("Invalid credentials");\n  return jwt.sign({ sub: user.id, role: user.role },\n    process.env.JWT_SECRET, { expiresIn: "15m" });\n}\n\n// refresh tokens: httpOnly cookie + rotation\n// MFA (TOTP), OAuth (Google / GitHub / Apple), RBAC middleware`,
+pay:(N,E,e)=>`// server/payments.js  -  ${N}\nconst stripe = require("stripe")(process.env.STRIPE_KEY);\n\nrouter.post("/checkout", requireAuth, async (req, res) => {\n  const session = await stripe.checkout.sessions.create({\n    mode: "payment",\n    line_items: req.body.items,\n    success_url: process.env.APP_URL + "/thanks",\n    cancel_url: process.env.APP_URL + "/cart",\n  }, { idempotencyKey: req.body.orderId });\n  res.json({ url: session.url });\n});\n\n// webhook: verify signature, mark order paid, send receipt`,
+qa:(N)=>`// tests/e2e.spec.js  -  ${N}\nimport { test, expect } from "@playwright/test";\n\ntest("user can register, sign in and see the home feed", async ({ page }) => {\n  await page.goto("/login");\n  await page.fill("#email", "qa@test.dev");\n  await page.fill("#password", "Str0ng#Pass");\n  await page.click("text=Sign in");\n  await expect(page).toHaveURL("/");\n});\n\ntest("API rejects unauthenticated writes", async ({ request }) => {\n  const r = await request.post("/api/items", { data: {} });\n  expect(r.status()).toBe(401);\n});`,
+sec:(N)=>`# Security review - ${N}\n\n[pass] Passwords hashed with argon2\n[pass] JWT short-lived, refresh in httpOnly cookie\n[pass] Input validated with zod on every route\n[pass] CSP, HSTS, X-Frame-Options set (helmet)\n[pass] Rate limiting on /login and /register\n[pass] Dependencies: 0 critical, 0 high\n[warn] Enable WAF rules before public launch\n\nVerdict: APPROVED for production`,
+mon:(N)=>`# ops/monitoring.yml  -  ${N}\ndashboards:\n  - name: Traffic\n    panels: [requests_per_second, error_rate, p95_latency]\n  - name: Database\n    panels: [connections, slow_queries]\nalerts:\n  - name: HighErrorRate\n    expr: error_rate > 0.01\n    for: 5m\n    notify: [slack, pagerduty]\n  - name: HighCPU\n    expr: cpu > 0.85\n    for: 10m\ntracing: opentelemetry -> grafana tempo`,
+analytics:(N)=>`# Analytics plan - ${N}\n\nEvents: sign_up, login, ${'item_viewed'}, item_created, share, purchase\nFunnels: visit -> sign_up -> first action -> return in 7 days\nDashboards: DAU/MAU, retention, conversion, revenue\nPrivacy: consent banner, IP anonymisation, 13-month retention`,
+docs:(N)=>`# ${N}\n\n## Quick start\n  npm install\n  npm run db:migrate\n  npm run dev\n\n## Environment\n  DATABASE_URL, JWT_SECRET, STRIPE_KEY, APP_URL\n\n## API\n  OpenAPI spec: /docs/openapi.json\n\n## Deploy\n  docker build -t app . && kubectl apply -f k8s/`,
+dep:(N)=>`# Dockerfile  -  ${N}\nFROM node:20-alpine AS build\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n\nFROM node:20-alpine\nWORKDIR /app\nENV NODE_ENV=production\nCOPY --from=build /app .\nEXPOSE 3000\nHEALTHCHECK CMD wget -qO- http://localhost:3000/health || exit 1\nCMD ["npm", "start"]\n\n# CI: lint -> test -> build -> push -> blue-green rollout`,
+content:(N)=>`# Content strategy - ${N}\n\nPillars\n  1. Education   2. Behind the scenes   3. Offers\n\nCadence\n  4 short videos / week, 2 long videos / month\n\nSEO\n  40 target keywords, optimised titles and thumbnails\n\nMetrics\n  CTR, average view duration, subscribers, conversions`};
+const CMDS={design:['$ export design tokens  ->  design-system.json'],fe:['$ npm install next react bootstrap','$ next build  ->  compiled successfully (14 routes)'],be:['$ npm install express zod helmet','$ node --test  ->  24 passed'],db:['$ prisma migrate dev  ->  3 migrations applied','$ prisma db seed  ->  500 rows'],auth:['$ npm test auth  ->  12 passed'],pay:['$ stripe listen  ->  webhook signature verified'],qa:['$ playwright test  ->  58 passed'],sec:['$ npm audit  ->  0 critical','OK  OWASP top-10 checks passed'],mon:['$ grafana import  ->  4 dashboards, 6 alerts'],analytics:['$ register event schema  ->  12 events'],docs:['$ openapi lint  ->  valid'],dep:['$ docker build -t app .  ->  built','$ kubectl rollout status  ->  deployed'],social:['$ scheduler  ->  posts queued']};
+function content(a){const N=P.name,c=P.cat,e=ENT[c]||'item',E=e[0].toUpperCase()+e.slice(1);
+ if(a.kind==='design')return screens(N,c);if(a.kind==='social')return POSTS(N).map(p=>`=====POST: ${p[0]}=====\n${p[1]}\n`).join('');return TPL[a.key](N,E,e,c)}
+/* ---------- run: agents work in parallel when their dependencies are done ---------- */
+const log=t=>P.logs.push(t);
+async function work(a){const txt=content(a);a.status='running';log('> '+a.title+' started');const cm=CMDS[a.key]||[],step=a.kind==='design'?18:5;let i=0,did=false;
+ while(i<txt.length){if(P.cancel)return;i=Math.min(txt.length,i+Math.max(1,Math.round(step*spd*(.6+Math.random()*.8))));a.out=txt.slice(0,i);a.p=i/txt.length;if(!did&&a.p>.5&&cm[0]){did=true;log(cm[0])}await sleep(40)}
+ a.out=txt;a.p=1;cm.slice(did?1:0).forEach(log);a.status='done';log('OK '+a.title+' finished')}
+function schedule(){return new Promise(res=>{const tick=()=>{const ag=P.agents;ag.filter(a=>a.status==='pending'&&a.deps.every(d=>ag.find(x=>x.key===d).status==='done')).forEach(a=>{a.status='running';work(a).then(tick)});if(ag.every(a=>a.status==='done'))res()};tick()})}
+async function build(prompt){if(busy||!prompt)return;busy=true;$('#send').disabled=true;const pl=plan(prompt);
+ P={id:Date.now(),name:NM(prompt),prompt,cat:pl.cat,logs:[],pstat:{},auto:$('#auto').checked,agents:pl.keys.map((k,i)=>({key:k,title:CAT[k][0],icon:CAT[k][1],file:CAT[k][2],kind:CAT[k][3],status:'pending',out:'',p:0,deps:(()=>{let d=CAT[k][4].filter(x=>pl.keys.includes(x));return d.length||!i?d:[pl.keys[i-1]]})()}))};
+ projects.unshift(P);log('Planner: '+P.agents.length+' agents selected for a '+P.cat+' project');mount();setView(innerWidth<900?'agents':view==='build'?'agents':view);
+ await schedule();log('LIVE  https://'+P.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.bmh.app');
+ if(P.auto){postsOf().forEach((_,i)=>P.pstat[i]='published');log('OK posts sent to connected accounts (demo)')}
+ P.done=true;saveProj();busy=false;$('#send').disabled=false;renderProjs()}
+$('#send').onclick=()=>{const v=$('#pr').value.trim();if(v){$('#pr').value='';build(v)}};
+$('#pr').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#send').click()}};
+$('#chips').innerHTML=['Social media app','Online store','School learning app','YouTube growth channel','Small business landing page','Enterprise ERP'].map(t=>`<button>${t}</button>`).join('');
+$$('#chips button').forEach(b=>b.onclick=()=>{$('#pr').value='Create a '+b.textContent.toLowerCase();$('#pr').focus()});
+/* ---------- views ---------- */
+function setView(v){if(innerWidth>=900&&v==='build')v='agents';view=v;document.body.dataset.view=v;$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p'+v));$$('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));sigs={};render()}
+$$('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+addEventListener('resize',()=>{if(innerWidth>=900&&view==='build')setView('agents');else{sigs={};render()}});
+function mount(){sigs={};logN=0;selFile=null;selScreen=0;$('#term').innerHTML='';
+ $('#aggrid').innerHTML=P.agents.map((a,i)=>`<div class="card ag pending" data-i="${i}"><div class="ah"><span class="ib">${ic(a.icon)}</span><b>${a.title}</b><span class="chip">Queued</span></div><pre class="ap"></pre><div class="af"><span class="fl">${a.file}</span><div class="pb"><i></i></div></div></div>`).join('');
+ $$('.ag').forEach(el=>{const a=P.agents[+el.dataset.i];a.el={c:el,st:el.querySelector('.chip'),pre:el.querySelector('pre'),bar:el.querySelector('.pb i')};el.onclick=()=>openModal(a)});
+ $('#tl').innerHTML=P.agents.map((a,i)=>`<div class="tl pending" data-i="${i}"><span class="tic">${ic(a.icon)}</span><span class="tn">${a.title}</span><span class="ts">${ic('clock')}</span></div>`).join('');
+ $$('.tl').forEach(el=>{const a=P.agents[+el.dataset.i];a.tl={r:el,s:el.querySelector('.ts')};el.onclick=()=>openModal(a)});
+ $('#empty').style.display='none';$('#pname').textContent=P.name;renderProjs()}
+function renderProjs(){$('#projs').innerHTML=projects.map((x,i)=>`<div class="proj ${P&&P.id===x.id?'on':''}" data-i="${i}"><span>${esc(x.name)}</span><span class="chip ${x.done?'done':'running'}">${x.done?'Done':'Building'}</span></div>`).join('')||'<div style="color:var(--dim);font-size:13px">No projects yet.</div>';
+ $$('.proj').forEach(el=>el.onclick=()=>{if(busy)return;P=projects[+el.dataset.i];mount();setView(innerWidth<900?'agents':view==='build'?'agents':view)});
+ if(!P)$('#empty').style.display='block'}
+const ST={pending:['Queued','clock'],running:['Working','loader'],done:['Done','check']};
+function render(){if(!P)return;
+ const n=P.agents.length,dn=P.agents.filter(a=>a.status==='done').length,run=P.agents.filter(a=>a.status==='running').length;
+ $('#gp i').style.width=(P.agents.reduce((s,a)=>s+(a.status==='done'?1:a.p||0),0)/n*100)+'%';
+ $('#tlh').textContent=dn===n?'Agent pipeline - complete':`Agent pipeline - ${dn}/${n} done, ${run} working`;
+ P.agents.forEach(a=>{const sg=a.status+a.out.length;if(a._s===sg&&!sigs.f)return;a._s=sg;const[t,i]=ST[a.status];
+  a.el.c.className='card ag '+a.status;a.el.st.className='chip '+a.status;a.el.st.innerHTML=(a.status==='running'?ic('loader','spin'):'')+t;a.el.pre.textContent=a.out.split('\n').slice(-7).join('\n');a.el.bar.style.width=(a.status==='done'?100:a.p*100)+'%';
+  a.tl.r.className='tl '+a.status;a.tl.s.innerHTML=ic(i,a.status==='running'?'spin':'')});
+ if(view==='code')renderCode();if(view==='prev')renderPreview();if(view==='social')renderSocial();if(modalA)renderModal();sigs.f=0}
+setInterval(render,100);
+/* ---------- code view ---------- */
+function files(){const o=[];P.agents.forEach(a=>{if(!a.out)return;if(a.kind==='design')blocks(a.out,'SCREEN').forEach(b=>o.push({path:'screens/'+b.n.toLowerCase().replace(/\W+/g,'-')+'.html',text:b.t,a}));else o.push({path:a.file,text:a.out,a})});return o}
+function blocks(text,tag){const re=new RegExp('={3,}\\s*'+tag+':\\s*(.+?)\\s*={3,}[ \\t]*\\r?\\n','g');const ix=[];let m;while((m=re.exec(text)))ix.push({n:m[1],s:re.lastIndex,m:m.index});
+ return ix.map((b,i)=>({n:b.n,t:text.slice(b.s,i+1<ix.length?ix[i+1].m:text.length).replace(/^\s*```(?:html)?\s*\n?/i,'').replace(/\n?```\s*$/,'')}))}
+function renderCode(){const fs=files(),fol=$('#fol').checked;
+ if(fol&&fs.length){const run=[...fs].reverse().find(f=>f.a.status==='running')||fs[fs.length-1];selFile=run.path}
+ const cur=fs.find(f=>f.path===selFile)||fs[fs.length-1];if(cur)selFile=cur.path;
+ const ts=fs.map(f=>f.path).join('|')+'#'+selFile;
+ if(sigs.tree!==ts){const g={};fs.forEach(f=>{const d=f.path.includes('/')?f.path.split('/')[0]:'';(g[d]=g[d]||[]).push(f)});let h='';Object.keys(g).forEach(d=>{h+=`<div class="tf">${ic('folder')}${d||'/'}</div>`;g[d].forEach(f=>{h+=`<div class="tfi ${f.path===selFile?'on':''}" data-p="${f.path}">${ic('file')}${f.path.split('/').pop()}</div>`})});
+  $('#tree').innerHTML=h||'<div style="color:var(--dim);padding:8px;font-size:12px">Files appear as agents write them.</div>';sigs.tree=ts;
+  $$('.tfi').forEach(el=>el.onclick=()=>{$('#fol').checked=false;selFile=el.dataset.p;sigs.ed='';renderCode()})}
+ if(cur){const sg=cur.path+cur.text.length;if(sigs.ed!==sg){sigs.ed=sg;const ec=$('#ec'),bot=ec.scrollTop+ec.clientHeight>=ec.scrollHeight-30;
+  ec.innerHTML=cur.text.split('\n').map((l,i)=>`<div><span class="ln">${i+1}</span>${esc(l)}</div>`).join('');if(cur.a.status==='running')ec.lastChild.classList.add('cur');if(bot||fol)ec.scrollTop=ec.scrollHeight}
+  $('#edn').textContent=cur.path;$('#eds').className='chip '+cur.a.status;$('#eds').textContent=cur.a.status==='running'?'writing...':'saved';$('#edc').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(cur.text)}
+ const t=$('#term');while(logN<P.logs.length){const l=P.logs[logN++],d=document.createElement('div');d.className=l[0]==='$'?'c':l.startsWith('OK')||l.startsWith('LIVE')?'o':'d';d.textContent=l;t.appendChild(d)}t.scrollTop=t.scrollHeight}
+/* ---------- preview with real device frames ---------- */
 const DEV={iphone:['iPhone',390,844,13,58,46],android:['Android',412,915,10,36,26],ipad:['iPad',820,1180,20,36,18],laptop:['MacBook',1280,800,14,18,6],desktop:['Desktop',1440,810,12,14,4]};
-function getScreens(){const o=[];if(!P)return o;P.stages.filter(s=>s.kind==='design').forEach(s=>{const re=/={3,}\s*SCREEN:\s*(.+?)\s*={3,}[ \t]*\r?\n/g;const ix=[];let m;while((m=re.exec(s.out)))ix.push({n:m[1],s:re.lastIndex,m:m.index});ix.forEach((b,i)=>o.push({name:b.n,html:s.out.slice(b.s,i+1<ix.length?ix[i+1].m:s.out.length)}))});return o}
-function renderStudio(){const sc=getScreens();
- $('#slist').innerHTML=sc.length?sc.map((s,i)=>`<div class="proj ${i===sel?'on':''}" data-s="${i}">${s.name}</div>`).join(''):'<div style="color:var(--dim)">Build a project first. Screens appear here.</div>';
- document.querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>{sel=+e.dataset.s;renderStudio()});
- $('#tools').innerHTML=Object.entries(DEV).map(([k,v])=>`<button class="btn ${dev===k?'on':''}" data-d="${k}">${v[0]}</button>`).join('');
- document.querySelectorAll('[data-d]').forEach(e=>e.onclick=()=>{dev=e.dataset.d;renderStudio()});
- const cv=$('#canvas');cv.innerHTML='';if(!sc.length)return;const cur=sc[Math.min(sel,sc.length-1)];
- const [,sw,sh,pad,rad,inn]=DEV[dev],bw=sw+2*pad,baseH=dev==='laptop'?18:dev==='desktop'?58:0,W=dev==='laptop'?bw+100:bw,H=sh+2*pad+baseH;
- const s=Math.max(.1,Math.min((cv.clientWidth-30)/W,(cv.clientHeight-30)/H,1));
- const extra=dev==='iphone'?`<div style="position:absolute;top:${pad+10}px;left:50%;transform:translateX(-50%);width:118px;height:34px;background:#000;border-radius:20px"></div>`:dev==='android'?`<div style="position:absolute;top:${pad+12}px;left:50%;transform:translateX(-50%);width:16px;height:16px;background:#000;border-radius:50%"></div>`:'';
- const base=dev==='laptop'?`<div style="width:${W}px;height:18px;background:linear-gradient(#cfd6de,#8b95a1);border-radius:0 0 22px 22px"></div>`:dev==='desktop'?`<div style="width:90px;height:40px;background:#8b95a1"></div><div style="width:260px;height:18px;background:#aab3be;border-radius:8px"></div>`:'';
- cv.innerHTML=`<div style="position:absolute;left:50%;top:50%;width:${W*s}px;height:${H*s}px;transform:translate(-50%,-50%)"><div style="width:${W}px;height:${H}px;transform:scale(${s});transform-origin:top left;display:flex;flex-direction:column;align-items:center"><div style="position:relative;width:${bw}px;height:${sh+2*pad}px;background:#0b0f14;border:2px solid #3a4756;border-radius:${rad}px;padding:${pad}px;box-shadow:0 0 40px rgba(0,137,255,.35)"><iframe sandbox="" style="width:${sw}px;height:${sh}px;border:0;border-radius:${inn}px;background:#fff;display:block"></iframe>${extra}</div>${base}</div></div>`;
- cv.querySelector('iframe').srcdoc=cur.html}
-addEventListener('resize',()=>view==='studio'&&renderStudio());
-/* social queue */
-function renderSocial(){const el=$('#posts');if(!P||!P.posts.length){el.innerHTML='<div style="color:var(--dim)">No posts yet. They are created automatically after the marketing agent finishes.</div>';return}
- el.innerHTML=P.posts.map((p,i)=>`<div class="post"><div style="display:flex;align-items:center"><b>${p.platform}</b><span class="badge ${p.status==='published'?'ok':'q'}">${p.status}</span><button class="btn" style="margin-left:auto;padding:2px 10px" data-p="${i}" ${p.status==='published'?'disabled':''}>Publish</button></div><div style="margin-top:4px">${p.text}</div></div>`).join('');
- document.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{b.textContent='…';await sl(600);P.posts[+b.dataset.p].status='published';saveProj();renderSocial()})}
+$('#pdev').innerHTML=Object.entries(DEV).map(([k,v])=>`<button class="btn ghost" data-d="${k}">${v[0]}</button>`).join('');
+$$('[data-d]').forEach(b=>b.onclick=()=>{dev=b.dataset.d;sigs.pv=''});
+function renderPreview(){const ds=P.agents.find(a=>a.key==='design'),fe=P.agents.find(a=>a.key==='fe'),sc=ds?blocks(ds.out,'SCREEN'):[];
+ const live=fe?fe.status==='done':!!ds&&ds.status==='done';
+ const cs=P.agents.map(a=>a.status).join();if(sigs.ch!==cs){sigs.ch=cs;$('#pchips').innerHTML=P.agents.map(a=>`<span class="chip ${a.status}">${ic(a.icon)}${a.title}</span>`).join('')}
+ $$('[data-d]').forEach(b=>b.classList.toggle('ghost',b.dataset.d!==dev));
+ $('#pscr').innerHTML=sc.map((s,i)=>`<button class="btn ${i===selScreen?'':'ghost'}" data-s="${i}">${esc(s.n)}</button>`).join('');$$('[data-s]').forEach(b=>b.onclick=()=>{selScreen=+b.dataset.s;sigs.pv=''});
+ const cv=$('#pcv'),cur=sc[Math.min(selScreen,sc.length-1)],sg=[dev,selScreen,sc.length,cur&&cur.t.length,live,cv.clientWidth,cv.clientHeight].join();if(sigs.pv===sg)return;sigs.pv=sg;
+ if(!cur){cv.innerHTML='<div class="empty" style="padding-top:90px">Waiting for the UI/UX agent to design the screens...</div>';return}
+ const[,sw,sh,pad,rad,inn]=DEV[dev],bw=sw+2*pad,bH=dev==='laptop'?18:dev==='desktop'?58:0,W=dev==='laptop'?bw+100:bw,H=sh+2*pad+bH,s=Math.max(.1,Math.min((cv.clientWidth-30)/W,(cv.clientHeight-30)/H,1));
+ const ex=dev==='iphone'?`<div style="position:absolute;top:${pad+10}px;left:50%;transform:translateX(-50%);width:118px;height:34px;background:#000;border-radius:20px"></div>`:dev==='android'?`<div style="position:absolute;top:${pad+12}px;left:50%;transform:translateX(-50%);width:16px;height:16px;background:#000;border-radius:50%"></div>`:'';
+ const bs=dev==='laptop'?`<div style="width:${W}px;height:18px;background:linear-gradient(#cfd6de,#8b95a1);border-radius:0 0 22px 22px"></div>`:dev==='desktop'?`<div style="width:90px;height:40px;background:#8b95a1"></div><div style="width:260px;height:18px;background:#aab3be;border-radius:8px"></div>`:'';
+ cv.innerHTML=`<div class="bdg ${live?'live':'wf'}">${live?'Live preview':'Wireframe - frontend is building'}</div><div style="position:absolute;left:50%;top:50%;width:${W*s}px;height:${H*s}px;transform:translate(-50%,-50%)"><div style="width:${W}px;height:${H}px;transform:scale(${s});transform-origin:top left;display:flex;flex-direction:column;align-items:center"><div style="position:relative;width:${bw}px;height:${sh+2*pad}px;background:#0b0f14;border:2px solid #3a4756;border-radius:${rad}px;padding:${pad}px;box-shadow:0 0 40px rgba(0,137,255,.3)"><iframe sandbox="" style="width:${sw}px;height:${sh}px;border:0;border-radius:${inn}px;background:#fff;display:block;${live?'':'filter:grayscale(1) opacity(.8)'}"></iframe>${ex}</div>${bs}</div></div>`;
+ cv.querySelector('iframe').srcdoc=cur.t}
+new ResizeObserver(()=>{sigs.pv=''}).observe($('#pcv'));
+/* ---------- social ---------- */
+function postsOf(){const sa=P&&P.agents.find(a=>a.kind==='social');return sa?blocks(sa.out,'POST').map(b=>({platform:b.n,text:b.t})):[]}
+function renderSocial(){const ps=postsOf(),sg=ps.length+JSON.stringify(P.pstat)+P.agents.map(a=>a.status).join();if(sigs.so===sg)return;sigs.so=sg;
+ $('#posts').innerHTML=ps.map((p,i)=>`<div class="card post"><div class="h"><b>${esc(p.platform)}</b><span class="chip ${P.pstat[i]==='published'?'done':''}">${P.pstat[i]||'queued'}</span><span class="sp"></span><button class="btn ghost" data-p="${i}" ${P.pstat[i]==='published'?'disabled':''}>Publish</button></div><div style="white-space:pre-wrap">${esc(p.text)}</div></div>`).join('')||'<div class="empty">Posts appear here when the Marketing agent writes them.</div>';
+ $$('[data-p]').forEach(b=>b.onclick=async()=>{b.textContent='Sending...';await sleep(600);P.pstat[+b.dataset.p]='published';log('OK posted to '+postsOf()[+b.dataset.p].platform+' (demo)');saveProj();sigs.so=''})}
+/* ---------- agent modal ---------- */
+function openModal(a){modalA=a;$('#modal').classList.add('on');$('#mic').innerHTML=ic(a.icon);$('#mt').textContent=a.title;$('#mf').textContent=a.file;renderModal()}
+function renderModal(){const b=$('#mb'),bot=b.scrollTop+b.clientHeight>=b.scrollHeight-30;if(b.textContent!==modalA.out){b.textContent=modalA.out||'Waiting for dependencies...';if(bot)b.scrollTop=b.scrollHeight}}
+$('#mx').onclick=()=>{modalA=null;$('#modal').classList.remove('on')};$('#modal').onclick=e=>{if(e.target.id==='modal')$('#mx').click()};$('#mcp').onclick=()=>modalA&&navigator.clipboard&&navigator.clipboard.writeText(modalA.out);
+(async()=>{if(!Object.keys(getU()).length)await addUser('demo@bmh.ai','BmhDemo#2026');const se=LS.getItem('bmh_session');if(se&&getU()[se])enter(se)})();
+hyd();
 </script></body></html>
