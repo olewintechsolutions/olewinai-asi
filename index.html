@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>BMH Super Tool</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--a:#0089ff;--bg:#030b16;--tx:#cfe9ff;--dim:#6f93b5}
+body.light{--bg:#e9f2fb;--tx:#06304f;--dim:#4d6f8f}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:13px/1.45 "Segoe UI",system-ui,sans-serif;overflow:hidden;background-image:linear-gradient(color-mix(in srgb,var(--a) 9%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--a) 9%,transparent) 1px,transparent 1px);background-size:36px 36px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px);opacity:.45}
+body.light::after{opacity:.05}
+button,input,select{font:inherit;color:inherit}
+.btn{cursor:pointer;background:color-mix(in srgb,var(--a) 20%,transparent);border:1px solid var(--a);padding:6px 12px;font-size:12px}
+.btn:hover,.btn.on{background:var(--a);color:#fff}.btn:disabled{opacity:.5;cursor:default}
+.brand{letter-spacing:.3em;font-weight:700;color:var(--a);text-shadow:0 0 10px var(--a)}
+.card{position:relative;border:1px solid var(--a);background:color-mix(in srgb,var(--bg) 65%,transparent);backdrop-filter:blur(8px);box-shadow:0 0 30px color-mix(in srgb,var(--a) 40%,transparent),inset 0 0 30px color-mix(in srgb,var(--a) 12%,transparent)}
+.card::before,.win::before{content:"";position:absolute;left:-1px;top:-1px;width:16px;height:16px;border-left:3px solid var(--a);border-top:3px solid var(--a)}
+.card::after,.win::after{content:"";position:absolute;right:-1px;bottom:-1px;width:16px;height:16px;border-right:3px solid var(--a);border-bottom:3px solid var(--a)}
+input.in{width:100%;margin:5px 0;padding:10px 12px;background:transparent;border:1px solid color-mix(in srgb,var(--a) 55%,transparent);outline:none}
+input.in:focus{border-color:var(--a);box-shadow:0 0 10px var(--a)}
+#login{position:fixed;inset:0;display:grid;place-items:center;z-index:50;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--a) 18%,transparent),transparent 60%)}
+#login .card{width:min(380px,92vw);padding:26px}
+.reactor{width:60px;height:60px;margin:0 auto 12px;border-radius:50%;border:2px solid var(--a);box-shadow:0 0 20px var(--a),inset 0 0 14px var(--a);position:relative;animation:spin 6s linear infinite}
+.reactor::before{content:"";position:absolute;inset:11px;border-radius:50%;border:2px dashed var(--a)}.reactor::after{content:"";position:absolute;inset:23px;border-radius:50%;background:var(--a);box-shadow:0 0 16px var(--a)}
+@keyframes spin{to{transform:rotate(360deg)}}
+#app{display:none;height:100%;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid color-mix(in srgb,var(--a) 50%,transparent);background:color-mix(in srgb,var(--bg) 70%,transparent)}
+header .sp{flex:1}
+main{flex:1;display:flex;min-height:0}
+aside{width:230px;border-right:1px solid color-mix(in srgb,var(--a) 50%,transparent);padding:10px;overflow:auto;background:color-mix(in srgb,var(--bg) 70%,transparent)}
+.proj{cursor:pointer;border:1px solid color-mix(in srgb,var(--a) 40%,transparent);padding:6px 9px;margin-bottom:5px;display:flex;justify-content:space-between;gap:6px}
+.proj.on,.proj:hover{background:color-mix(in srgb,var(--a) 18%,transparent)}
+.col{flex:1;display:flex;flex-direction:column;padding:10px;gap:8px;min-width:0}
+.view{flex:1;position:relative;min-height:0}
+#grid{position:absolute;inset:0;display:grid;gap:10px}
+.cell{border:1px dashed color-mix(in srgb,var(--a) 35%,transparent)}
+.win{position:absolute;z-index:2;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--a);background:color-mix(in srgb,var(--bg) 58%,transparent);backdrop-filter:blur(6px);box-shadow:0 0 14px color-mix(in srgb,var(--a) 35%,transparent),inset 0 0 24px color-mix(in srgb,var(--a) 12%,transparent);transition:left .8s cubic-bezier(.7,0,.2,1),top .8s cubic-bezier(.7,0,.2,1),width .8s cubic-bezier(.7,0,.2,1),height .8s cubic-bezier(.7,0,.2,1),opacity .6s}
+.win.pending{opacity:.4}.win.max{z-index:30;opacity:1;box-shadow:0 0 50px var(--a),inset 0 0 40px color-mix(in srgb,var(--a) 18%,transparent)}
+.tb{display:flex;align-items:center;gap:6px;padding:4px 8px;border-bottom:1px solid color-mix(in srgb,var(--a) 45%,transparent);font-size:11px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.tb .t{flex:1;overflow:hidden;text-overflow:ellipsis;color:var(--a)}
+.tb button{background:none;border:1px solid color-mix(in srgb,var(--a) 50%,transparent);height:20px;font-size:11px;padding:0 6px;cursor:pointer}.tb button:hover{background:var(--a);color:#fff}
+.body{flex:1;overflow:auto;padding:8px 10px}.body pre{margin:0;white-space:pre-wrap;word-break:break-word;font:11px Consolas,monospace}
+.win.max .body pre{font-size:13px}.win.running .body pre::after{content:"▌";color:var(--a);animation:bl .7s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.bot{padding:4px 8px;border-top:1px solid color-mix(in srgb,var(--a) 45%,transparent);font-size:10px;color:var(--dim)}
+.bar{height:3px;background:color-mix(in srgb,var(--a) 20%,transparent);margin-top:3px}.bar i{display:block;height:100%;width:0;background:var(--a);box-shadow:0 0 8px var(--a)}
+.empty{grid-column:1/-1;grid-row:1/-1;display:grid;place-items:center;text-align:center;color:var(--dim);padding:20px}
+.msg{color:var(--dim);min-height:18px}
+.pbar{display:flex;gap:8px;align-items:center}.pbar input.in{margin:0;flex:1}
+#studio,#social{position:absolute;inset:0;display:none}
+#studio{display:none}#studio.show,#social.show{display:flex}
+.sb{width:180px;padding:8px;overflow:auto;border-right:1px solid color-mix(in srgb,var(--a) 40%,transparent)}
+.canvas{flex:1;position:relative;background-image:radial-gradient(color-mix(in srgb,var(--a) 35%,transparent) 1px,transparent 1px);background-size:20px 20px}
+.tools{display:flex;gap:6px;padding:8px;flex-wrap:wrap;border-bottom:1px solid color-mix(in srgb,var(--a) 40%,transparent);align-items:center}
+.post{border:1px solid color-mix(in srgb,var(--a) 40%,transparent);padding:8px;margin-bottom:8px}
+.badge{font-size:10px;padding:1px 6px;border:1px solid var(--a);margin-left:6px}
+.badge.ok{color:#2fe39a;border-color:#2fe39a}.badge.q{color:var(--dim)}
+@media(max-width:800px){aside{display:none}}
+</style></head><body>
+<div id="login"><form class="card" id="lf" autocomplete="on">
+<div class="reactor"></div><h2 class="brand" style="text-align:center;margin:0 0 4px;font-size:17px">BMH SUPER TOOL</h2>
+<p style="text-align:center;font-size:11px;color:var(--dim);margin:0 0 14px;letter-spacing:.2em">AUTONOMOUS AGENT FACTORY</p>
+<div style="display:flex;margin-bottom:10px"><button type="button" class="btn on" id="m1" style="flex:1">Sign in</button><button type="button" class="btn" id="m2" style="flex:1">Create account</button></div>
+<input class="in" id="em" type="email" placeholder="Email" autocomplete="username" required>
+<input class="in" id="pw" type="password" placeholder="Password (min 8 characters)" autocomplete="current-password" required minlength="8">
+<input class="in" id="pw2" type="password" placeholder="Confirm password" autocomplete="new-password" style="display:none">
+<label style="font-size:11px;color:var(--dim)"><input type="checkbox" id="show"> Show password</label>
+<div id="err" style="color:#ff5a6e;min-height:18px;font-size:12px;margin-top:4px"></div>
+<button class="btn" id="sub" style="width:100%;padding:10px">Authenticate</button>
+<p style="text-align:center;font-size:11px;color:var(--dim);margin:12px 0 0">Demo account: <b>demo@bmh.ai</b> / <b>BmhDemo#2026</b><br>or create your own (saved in this browser only)</p>
+</form></div>
+<div id="app">
+<header><span class="brand">BMH SUPER TOOL</span>
+<button class="btn on" data-v="grid">Agent Grid</button><button class="btn" data-v="studio">Design Studio</button><button class="btn" data-v="social">Social Queue</button>
+<span class="sp"></span><span id="who" style="font-size:11px;color:var(--dim)"></span><select id="spd" class="btn"><option value="1">1x</option><option value="2">2x</option><option value="4">4x</option></select>
+<button class="btn" id="th">☀/☾</button><button class="btn" id="out">Logout</button></header>
+<main><aside><div class="brand" style="font-size:11px;margin-bottom:8px;letter-spacing:.2em">WORKSPACE</div><div id="projs"><div style="color:var(--dim)">No projects yet.</div></div></aside>
+<div class="col"><div class="view">
+<div id="grid"><div class="empty">Describe any business or app below. The planner decides how many agent windows are needed (5 to 14 here).</div></div>
+<div id="studio" class="card"><div class="sb"><div class="brand" style="font-size:11px;letter-spacing:.2em;margin-bottom:8px">SCREENS</div><div id="slist"></div></div>
+<div style="flex:1;display:flex;flex-direction:column;min-width:0"><div class="tools" id="tools"></div><div class="canvas" id="canvas"></div></div></div>
+<div id="social" class="card" style="flex-direction:column;padding:12px;overflow:auto"><div style="display:flex;align-items:center;margin-bottom:10px"><span class="brand" style="letter-spacing:.2em">SOCIAL QUEUE</span><span class="badge">Demo mode: webhook not connected</span></div><div id="posts" style="overflow:auto"></div></div>
+</div><div class="msg" id="msg"></div>
+<form class="pbar" id="pf"><input class="in" id="pr" placeholder="Describe any business or app: social network, e-commerce store, school, YouTube channel, small landing page, enterprise ERP…"><label style="white-space:nowrap"><input type="checkbox" id="auto"> Auto-post</label><button class="btn" id="go" style="padding:10px 16px">Build ⏎</button></form>
+</div></main></div>
+<script>
+const $=s=>document.querySelector(s);let spd=1,run=0,busy=false,P=null,projects=[],view='grid',cells=[],wins=[],dev='iphone',sel=0;
+const sl=ms=>new Promise(r=>setTimeout(r,ms/spd));
+/* login: accounts are stored in THIS browser (localStorage) so the UI can be viewed without a server */
+const LS=window.localStorage;let mode='login',USER=null,lock=0,bad=0;
+const getU=()=>{try{return JSON.parse(LS.getItem('bmh_users')||'{}')}catch{return {}}};
+async function hashPw(pw,salt){const t=salt+pw;if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}let h=5381;for(const c of t)h=((h<<5)+h+c.charCodeAt(0))>>>0;return 'x'+h}
+async function addUser(em,pw){const u=getU(),salt=Math.random().toString(36).slice(2);u[em]={salt,hash:await hashPw(pw,salt)};LS.setItem('bmh_users',JSON.stringify(u))}
+function setMode(m){mode=m;$('#m1').classList.toggle('on',m==='login');$('#m2').classList.toggle('on',m==='register');$('#pw2').style.display=m==='register'?'block':'none';$('#sub').textContent=m==='login'?'Authenticate':'Create account';$('#err').textContent=''}
+$('#m1').onclick=()=>setMode('login');$('#m2').onclick=()=>setMode('register');
+$('#show').onchange=e=>{$('#pw').type=$('#pw2').type=e.target.checked?'text':'password'};
+$('#lf').onsubmit=async e=>{e.preventDefault();const em=$('#em').value.trim().toLowerCase(),pw=$('#pw').value,err=t=>$('#err').textContent=t;
+ if(!/^\S+@\S+\.\S+$/.test(em))return err('Enter a valid email');if(pw.length<8)return err('Password must be at least 8 characters');
+ if(Date.now()<lock)return err('Too many failed attempts. Wait a minute.');
+ const u=getU();
+ if(mode==='register'){if(pw!==$('#pw2').value)return err('Passwords do not match');if(u[em])return err('An account with this email already exists');await addUser(em,pw);return enter(em)}
+ if(!u[em]||await hashPw(pw,u[em].salt)!==u[em].hash){if(++bad>=5){lock=Date.now()+6e4;bad=0}return err('Invalid email or password')}
+ enter(em)};
+function enter(em){USER=em;LS.setItem('bmh_session',em);$('#login').style.display='none';$('#app').style.display='flex';$('#who').textContent=em+' · DEMO model';
+ try{projects=JSON.parse(LS.getItem('bmh_proj_'+em)||'[]')}catch{projects=[]}P=null;renderProjs();setView('grid')}
+const saveProj=()=>{try{LS.setItem('bmh_proj_'+USER,JSON.stringify(projects))}catch{}};
+$('#out').onclick=()=>{LS.removeItem('bmh_session');location.reload()};$('#th').onclick=()=>document.body.classList.toggle('light');$('#spd').onchange=e=>spd=+e.target.value;
+(async()=>{if(!Object.keys(getU()).length)await addUser('demo@bmh.ai','BmhDemo#2026');const se=LS.getItem('bmh_session');if(se&&getU()[se])enter(se)})();
+/* views */
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+function setView(v){view=v;document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+ $('#grid').style.display=v==='grid'?'grid':'none';$('#studio').classList.toggle('show',v==='studio');$('#social').classList.toggle('show',v==='social');
+ if(v==='grid')layout();if(v==='studio')renderStudio();if(v==='social')renderSocial()}
+/* planner (simulated): picks a different number of agents per business size/type */
+const T=(a,b)=>a.map((t,i)=>[t,b[i]]);
+function plan(p){p=p.toLowerCase();let cat='generic',st;
+ const base={spec:'Product Spec',design:'UI/UX Design',fe:'Frontend',be:'Backend API',db:'Database',auth:'Authentication',mon:'Monitoring',dep:'Deployment',sec:'Security Review',social:'Marketing & Social'};
+ if(/small|simple|landing|portfolio|blog|local/.test(p)){cat='small';st=['spec','design','fe','dep','social']}
+ else if(/enterprise|bank|erp|hospital|crm|large/.test(p)){cat='enterprise';st=['spec','design','fe','be','db','auth','sec','mon','dep','social','spec','mon','sec','dep']}
+ else if(/social|chat|network|community/.test(p)){cat='social';st=['spec','design','fe','be','db','auth','sec','mon','dep','social']; st.splice(3,0,'be');}
+ else if(/shop|commerce|store|market/.test(p)){cat='shop';st=['spec','design','fe','be','db','auth','pay','sec','mon','dep','social']}
+ else if(/school|learn|educat|course|student/.test(p)){cat='edu';st=['spec','design','fe','be','db','auth','mon','social']}
+ else if(/youtube|channel|ad |ads|advert|campaign|market/.test(p)){cat='ads';st=['spec','design','content','social','mon','dep']}
+ else st=['spec','design','fe','be','db','auth','mon','dep','social'];
+ const names={...base,pay:'Payments',content:'Content Strategy'};
+ const seen={};return {cat,stages:st.map(k=>{seen[k]=(seen[k]||0)+1;return{key:k,title:names[k]+(seen[k]>1?' II':''),kind:k==='design'?'design':k==='social'?'social':'text',out:'',status:'pending'}})}}
+/* content generators (simulated demo data) */
+const NM=p=>p.replace(/^(create|build|make|i need|develop)\s+(a|an|me a)?\s*/i,'').slice(0,40)||'My App';
+const TXT={
+spec:(n,c)=>`PRODUCT SPEC - ${n}\nGoal: launch a production-ready ${c} product\nPersonas: visitor, member, admin\nPlatforms: iOS, Android, web, desktop\nNFRs: p95 < 200ms, 99.9% uptime, WCAG AA, GDPR\nDeliverables: UX, frontend, API, DB, auth, ops, GTM`,
+fe:(n)=>`// ${n} - frontend (Next.js)\nexport default function Home(){\n  const items=useSWR("/api/items");\n  return <Layout><Hero/><Grid data={items}/></Layout>;\n}\n// responsive, PWA, lazy routes, a11y checked`,
+be:(n)=>`// ${n} - API\napp.get("/api/items",auth,async(req,res)=>{\n  res.json(await db.item.findMany({take:50}));\n});\napp.post("/api/items",auth,validate,create);\n// rate limit, cache, OpenAPI docs`,
+db:(n)=>`-- ${n} schema\nCREATE TABLE users(id UUID PRIMARY KEY,email TEXT UNIQUE,role TEXT);\nCREATE TABLE items(id UUID PRIMARY KEY,owner UUID REFERENCES users(id),title TEXT,meta JSONB);\nCREATE INDEX ON items(owner);\n-- migrations: 9, seeds: 500 rows`,
+auth:()=>`AUTH\nargon2 password hashing\nJWT 15m + refresh cookie (httpOnly)\nOAuth: Google, GitHub, Apple\nTOTP MFA, RBAC, brute-force lock\nEvery generated app gets its own login page`,
+pay:()=>`PAYMENTS\nStripe checkout + webhooks\nCart, taxes, coupons, refunds\nPCI scope: hosted fields only\nIdempotent order creation`,
+sec:()=>`SECURITY REVIEW\nSAST: 0 critical | deps: 0 critical\nCSP + HSTS enabled, CSRF protected\nPII encrypted at rest\nVerdict: APPROVED`,
+mon:()=>`MONITORING\nMetrics: req/s, error rate, p95, DB pool\nAlerts: error>1% 5m, cpu>85%\nTracing: OpenTelemetry -> Grafana\nStatus page + on-call rota`,
+dep:()=>`DEPLOYMENT\nDocker -> blue-green on Kubernetes\nCI: lint, unit, e2e, load test\nCDN + autoscaling + daily backups\nRollback in < 2 min`,
+content:(n)=>`CONTENT STRATEGY - ${n}\nPillars: education, behind-the-scenes, offers\nCadence: 4 shorts/week, 2 long videos\nSEO: 40 keywords, titles, thumbnails\nAnalytics: CTR, watch time, conversions`};
+const FEATS={social:['Feed','Reels','Chat','Profile'],shop:['Shoes','Watches','Bags','Audio'],edu:['Math','Coding','Design','Languages'],ads:['Campaign','Reach','CTR','Spend'],small:['About','Menu','Gallery','Contact'],enterprise:['Orders','Staff','Reports','Billing'],generic:['Overview','Tasks','Reports','Team']};
+const COL={social:'#7c4dff',shop:'#ff7a00',edu:'#00b37a',ads:'#e8308a',small:'#0089ff',enterprise:'#2a6df4',generic:'#0089ff'};
+function screens(n,c){const col=COL[c]||'#0089ff',f=FEATS[c]||FEATS.generic;
+ const css=`<style>*{box-sizing:border-box;margin:0;font-family:system-ui,sans-serif}body{min-height:100vh;background:#f5f7fb;color:#18202b;display:flex;flex-direction:column}.c{background:${col};color:#fff}.p{padding:18px}.btn{display:block;background:${col};color:#fff;text-align:center;padding:14px;border-radius:12px;font-weight:600;margin-top:14px}.card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.08);margin-bottom:12px}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}.t{padding:38px 18px 14px;font-weight:700;display:flex;justify-content:space-between}</style>`;
+ const tiles=f.map((x,i)=>`<div class="card"><div style="height:70px;border-radius:10px;background:linear-gradient(135deg,${col},#fff3);margin-bottom:8px"></div><b>${x}</b><div style="font-size:12px;color:#6b7686">Tap to open</div></div>`).join('');
+ const set=(name,body)=>`=====SCREEN: ${name}=====\n<!DOCTYPE html><html><head>${css}</head><body>${body}</body></html>\n`;
+ return set('Splash',`<div class="c" style="flex:1;display:grid;place-items:center;text-align:center"><div><div style="font-size:64px">⚡</div><h1>${n}</h1><p style="opacity:.8">Welcome</p></div></div>`)+
+ set('Intro',`<div class="p" style="flex:1;display:flex;flex-direction:column;justify-content:center"><div style="font-size:54px">🚀</div><h1 style="margin:10px 0">Everything for ${n}</h1><p style="color:#6b7686">Fast, secure and beautiful on every device.</p><div class="btn">Get started</div></div>`)+
+ set('Login',`<div class="p" style="flex:1;display:flex;flex-direction:column;justify-content:center"><h1>Sign in</h1><div class="card" style="margin-top:16px">Email<br><br>Password</div><div class="btn">Login</div><p style="text-align:center;margin-top:14px;color:#6b7686">Create account · Forgot password</p></div>`)+
+ set('Home',`<div class="c t"><span>${n}</span><span>☰</span></div><div class="p"><div class="g">${tiles}</div></div>`)+
+ set('Detail',`<div style="height:220px" class="c"></div><div class="p"><h2>${f[0]} item</h2><p style="color:#6b7686;margin-top:6px">A detailed description generated by the content agent.</p><div class="btn">Primary action</div></div>`)+
+ set('Settings',`<div class="c t"><span>Settings</span></div><div class="p">${['Account','Notifications','Privacy','Appearance','Help'].map(x=>`<div class="card" style="display:flex;justify-content:space-between"><span>${x}</span><span>›</span></div>`).join('')}</div>`)};
+const POSTS=(n)=>[['X / Twitter',`Introducing ${n}. Built end to end by AI agents. Try it today.`],['Instagram Reels','Script: 0-3s hook, 3-12s demo, 12-15s call to action. Caption + 5 hashtags.'],['YouTube Shorts','Script: "I built a full app in minutes" - screen recording of the agent grid.'],['LinkedIn',`We just launched ${n}. Here is what we learned building it with a team of AI agents.`],['X / Twitter','Thread: 5 lessons from shipping in one day.'],['Instagram Reels','Behind the scenes: watch the agents build the UI live.']];
+function content(s,c,n){if(s.kind==='design')return screens(n,c);
+ if(s.kind==='social')return POSTS(n).map(p=>`=====POST: ${p[0]}=====\n${p[1]}\n`).join('');return (TXT[s.key]||TXT.spec)(n,c)}
+/* grid */
+function buildGrid(){const g=$('#grid');g.innerHTML='';cells=[];wins=[];const n=P.stages.length,cols=Math.ceil(Math.sqrt(n)),rows=Math.ceil(n/cols);
+ g.style.gridTemplateColumns=`repeat(${cols},1fr)`;g.style.gridTemplateRows=`repeat(${rows},1fr)`;
+ P.stages.forEach((s,i)=>{const c=document.createElement('div');c.className='cell';g.appendChild(c);cells.push(c)});
+ P.stages.forEach((s,i)=>{const w=document.createElement('div');w.className='win pending';
+  w.innerHTML=`<div class="tb"><span>${String(i+1).padStart(2,'0')}</span><span class="t">${s.title}</span><button title="Copy">⧉</button><button title="Expand">⤢</button></div><div class="body"><pre></pre></div><div class="bot"><div class="st">${s.kind.toUpperCase()} · Standby</div><div class="bar"><i></i></div></div>`;
+  g.appendChild(w);w.pre=w.querySelector('pre');w.st=w.querySelector('.st');w.bar=w.querySelector('.bar i');
+  w.querySelector('button[title=Copy]').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(s.out);
+  w.querySelector('button[title=Expand]').onclick=()=>{if(!busy){const m=w.classList.contains('max');wins.forEach((x,k)=>pos(k,0));if(!m)pos(i,1)}};wins.push(w)});layout()}
+function pos(i,max){const w=wins[i],g=$('#grid');w.classList.toggle('max',!!max);
+ if(max){w.style.left=0;w.style.top=0;w.style.width=g.clientWidth+'px';w.style.height=g.clientHeight+'px'}
+ else{const c=cells[i];w.style.left=c.offsetLeft+'px';w.style.top=c.offsetTop+'px';w.style.width=c.offsetWidth+'px';w.style.height=c.offsetHeight+'px'}}
+function layout(){if(view!=='grid')return;wins.forEach((w,i)=>{if(!w.classList.contains('max'))pos(i,0)})}
+addEventListener('resize',layout);
+async function typeTo(w,s,txt,id){w.pre.textContent='';const step=s.kind==='design'?14:3;let i=0;
+ while(i<txt.length){if(id!==run)return;i+=step;s.out=txt.slice(0,i);w.pre.textContent=s.out;w.parentNode&&(w.querySelector('.body').scrollTop=1e9);w.bar.style.width=Math.min(100,i/txt.length*100)+'%';await sl(16)}
+ s.out=txt;w.pre.textContent=txt}
+async function build(prompt){const id=++run;busy=true;$('#go').disabled=true;const n=NM(prompt);setView('grid');
+ $('#msg').textContent='Planner agent is designing the agent team…';await sl(900);
+ const pl=plan(prompt);P={name:n,cat:pl.cat,stages:pl.stages,posts:[]};projects.unshift({name:n,p:P,done:false});renderProjs();buildGrid();
+ $('#msg').textContent=`Planner chose ${P.stages.length} agents for a ${pl.cat} project`;await sl(1200);
+ for(let i=0;i<P.stages.length;i++){if(id!==run)return;const s=P.stages[i],w=wins[i];
+  $('#msg').textContent=`Agent ${i+1}/${P.stages.length}: ${s.title}`;w.classList.remove('pending');w.classList.add('running');pos(i,1);await sl(900);
+  w.st.textContent=s.kind.toUpperCase()+' · Generating…';await typeTo(w,s,content(s,P.cat,n),id);
+  w.classList.remove('running');w.st.textContent=s.kind.toUpperCase()+' · Completed ✔';s.status='done';await sl(500);pos(i,0);await sl(900)}
+ P.posts=POSTS(n).map(p=>({platform:p[0],text:p[1],status:'queued'}));
+ if($('#auto').checked)P.posts.forEach(p=>p.status='published');
+ projects[0].done=true;saveProj();renderProjs();$('#msg').textContent='✔ Complete — '+n+(P.stages.some(s=>s.kind==='design')?'. Open Design Studio to preview on devices.':'');busy=false;$('#go').disabled=false}
+$('#pf').onsubmit=e=>{e.preventDefault();const v=$('#pr').value.trim();if(v&&!busy){$('#pr').value='';build(v)}};
+function renderProjs(){$('#projs').innerHTML=projects.map((x,i)=>`<div class="proj ${x.p===P?'on':''}" data-i="${i}"><span>${x.name}</span><small>${x.done?'✔':'…'}</small></div>`).join('')||'<div style="color:var(--dim)">No projects yet.</div>';
+ document.querySelectorAll('.proj[data-i]').forEach(e=>e.onclick=()=>{if(busy)return;P=projects[+e.dataset.i].p;buildGrid();P.stages.forEach((s,i)=>{wins[i].classList.remove('pending');wins[i].pre.textContent=s.out;wins[i].bar.style.width='100%';wins[i].st.textContent=s.kind.toUpperCase()+' · Completed ✔'});setView('grid');renderProjs()})}
+/* design studio with real device frames */
+const DEV={iphone:['iPhone',390,844,13,58,46],android:['Android',412,915,10,36,26],ipad:['iPad',820,1180,20,36,18],laptop:['MacBook',1280,800,14,18,6],desktop:['Desktop',1440,810,12,14,4]};
+function getScreens(){const o=[];if(!P)return o;P.stages.filter(s=>s.kind==='design').forEach(s=>{const re=/={3,}\s*SCREEN:\s*(.+?)\s*={3,}[ \t]*\r?\n/g;const ix=[];let m;while((m=re.exec(s.out)))ix.push({n:m[1],s:re.lastIndex,m:m.index});ix.forEach((b,i)=>o.push({name:b.n,html:s.out.slice(b.s,i+1<ix.length?ix[i+1].m:s.out.length)}))});return o}
+function renderStudio(){const sc=getScreens();
+ $('#slist').innerHTML=sc.length?sc.map((s,i)=>`<div class="proj ${i===sel?'on':''}" data-s="${i}">${s.name}</div>`).join(''):'<div style="color:var(--dim)">Build a project first. Screens appear here.</div>';
+ document.querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>{sel=+e.dataset.s;renderStudio()});
+ $('#tools').innerHTML=Object.entries(DEV).map(([k,v])=>`<button class="btn ${dev===k?'on':''}" data-d="${k}">${v[0]}</button>`).join('');
+ document.querySelectorAll('[data-d]').forEach(e=>e.onclick=()=>{dev=e.dataset.d;renderStudio()});
+ const cv=$('#canvas');cv.innerHTML='';if(!sc.length)return;const cur=sc[Math.min(sel,sc.length-1)];
+ const [,sw,sh,pad,rad,inn]=DEV[dev],bw=sw+2*pad,baseH=dev==='laptop'?18:dev==='desktop'?58:0,W=dev==='laptop'?bw+100:bw,H=sh+2*pad+baseH;
+ const s=Math.max(.1,Math.min((cv.clientWidth-30)/W,(cv.clientHeight-30)/H,1));
+ const extra=dev==='iphone'?`<div style="position:absolute;top:${pad+10}px;left:50%;transform:translateX(-50%);width:118px;height:34px;background:#000;border-radius:20px"></div>`:dev==='android'?`<div style="position:absolute;top:${pad+12}px;left:50%;transform:translateX(-50%);width:16px;height:16px;background:#000;border-radius:50%"></div>`:'';
+ const base=dev==='laptop'?`<div style="width:${W}px;height:18px;background:linear-gradient(#cfd6de,#8b95a1);border-radius:0 0 22px 22px"></div>`:dev==='desktop'?`<div style="width:90px;height:40px;background:#8b95a1"></div><div style="width:260px;height:18px;background:#aab3be;border-radius:8px"></div>`:'';
+ cv.innerHTML=`<div style="position:absolute;left:50%;top:50%;width:${W*s}px;height:${H*s}px;transform:translate(-50%,-50%)"><div style="width:${W}px;height:${H}px;transform:scale(${s});transform-origin:top left;display:flex;flex-direction:column;align-items:center"><div style="position:relative;width:${bw}px;height:${sh+2*pad}px;background:#0b0f14;border:2px solid #3a4756;border-radius:${rad}px;padding:${pad}px;box-shadow:0 0 40px rgba(0,137,255,.35)"><iframe sandbox="" style="width:${sw}px;height:${sh}px;border:0;border-radius:${inn}px;background:#fff;display:block"></iframe>${extra}</div>${base}</div></div>`;
+ cv.querySelector('iframe').srcdoc=cur.html}
+addEventListener('resize',()=>view==='studio'&&renderStudio());
+/* social queue */
+function renderSocial(){const el=$('#posts');if(!P||!P.posts.length){el.innerHTML='<div style="color:var(--dim)">No posts yet. They are created automatically after the marketing agent finishes.</div>';return}
+ el.innerHTML=P.posts.map((p,i)=>`<div class="post"><div style="display:flex;align-items:center"><b>${p.platform}</b><span class="badge ${p.status==='published'?'ok':'q'}">${p.status}</span><button class="btn" style="margin-left:auto;padding:2px 10px" data-p="${i}" ${p.status==='published'?'disabled':''}>Publish</button></div><div style="margin-top:4px">${p.text}</div></div>`).join('');
+ document.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{b.textContent='…';await sl(600);P.posts[+b.dataset.p].status='published';saveProj();renderSocial()})}
+</script></body></html>
