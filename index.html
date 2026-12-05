@@ -96,7 +96,7 @@ h4{margin:0 0 8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;c
 <label style="font-size:12px;color:var(--dim)"><input type="checkbox" id="show"> Show password</label>
 <div id="err" style="color:var(--bad);min-height:20px;font-size:13px"></div>
 <button class="btn" id="sub" style="width:100%;padding:12px">Sign in</button>
-<p style="text-align:center;font-size:12px;color:var(--dim);margin:14px 0 0">Demo: <b>demo@bmh.ai</b> / <b>BmhDemo#2026</b><br>Accounts are saved in this browser only.</p>
+<p id="stw" style="text-align:center;font-size:12px;color:#f5a623;margin:10px 0 0;display:none">Browser storage is blocked here, so accounts last only until you close this page. Open the file in Chrome/Edge/Safari for saved accounts.</p><p style="text-align:center;font-size:12px;color:var(--dim);margin:14px 0 0">Demo: <b>demo@bmh.ai</b> / <b>BmhDemo#2026</b><br>Accounts are saved in this browser only.</p>
 </form></div>
 
 <div id="app">
@@ -132,16 +132,20 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let spd=1,P=null,projects=[],view='build',busy=false,USER=null,dev='iphone',selScreen=0,selFile=null,logN=0,sigs={},modalA=null,mode='login',bad=0,lock=0;
 /* ---------- account (stored in this browser so the UI can be tried without a server) ---------- */
-const LS=window.localStorage,getU=()=>{try{return JSON.parse(LS.getItem('bmh_users')||'{}')}catch{return{}}};
+const MEM={};const LS={getItem:k=>{try{return window.localStorage.getItem(k)}catch(e){return k in MEM?MEM[k]:null}},setItem:(k,v)=>{try{window.localStorage.setItem(k,v)}catch(e){MEM[k]=String(v)}},removeItem:k=>{try{window.localStorage.removeItem(k)}catch(e){delete MEM[k]}}};
+window.addEventListener('error',e=>{const el=document.getElementById('err');if(el)el.textContent='Script error: '+e.message});
+try{window.localStorage.setItem('_t','1');window.localStorage.removeItem('_t')}catch(e){document.getElementById('stw').style.display='block'}
+const getU=()=>{try{return JSON.parse(LS.getItem('bmh_users')||'{}')}catch{return{}}};
 async function hashPw(pw,salt){const t=salt+pw;if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}let h=5381;for(const c of t)h=((h<<5)+h+c.charCodeAt(0))>>>0;return'x'+h}
 async function addUser(em,pw){const u=getU(),salt=Math.random().toString(36).slice(2);u[em]={salt,hash:await hashPw(pw,salt)};LS.setItem('bmh_users',JSON.stringify(u))}
 function setMode(m){mode=m;$('#m1').classList.toggle('on',m==='login');$('#m2').classList.toggle('on',m==='register');$('#pw2').style.display=m==='register'?'block':'none';$('#sub').textContent=m==='login'?'Sign in':'Create account';$('#err').textContent=''}
 $('#m1').onclick=()=>setMode('login');$('#m2').onclick=()=>setMode('register');$('#show').onchange=e=>{$('#pw').type=$('#pw2').type=e.target.checked?'text':'password'};
-$('#lf').onsubmit=async e=>{e.preventDefault();const em=$('#em').value.trim().toLowerCase(),pw=$('#pw').value,err=t=>$('#err').textContent=t;
+$('#lf').onsubmit=async e=>{e.preventDefault();try{await doAuth()}catch(x){$('#err').textContent='Error: '+x.message}};
+async function doAuth(){const em=$('#em').value.trim().toLowerCase(),pw=$('#pw').value,err=t=>$('#err').textContent=t;
  if(!/^\S+@\S+\.\S+$/.test(em))return err('Enter a valid email');if(pw.length<8)return err('Password must be at least 8 characters');
  if(Date.now()<lock)return err('Too many failed attempts. Wait a minute.');const u=getU();
  if(mode==='register'){if(pw!==$('#pw2').value)return err('Passwords do not match');if(u[em])return err('An account with this email already exists');await addUser(em,pw);return enter(em)}
- if(!u[em]||await hashPw(pw,u[em].salt)!==u[em].hash){if(++bad>=5){lock=Date.now()+6e4;bad=0}return err('Invalid email or password')}enter(em)};
+ if(!u[em]||await hashPw(pw,u[em].salt)!==u[em].hash){if(++bad>=5){lock=Date.now()+6e4;bad=0}return err('Invalid email or password')}enter(em)}
 function enter(em){USER=em;LS.setItem('bmh_session',em);$('#login').style.display='none';$('#app').style.display='flex';$('#who').textContent=em;
  try{projects=JSON.parse(LS.getItem('bmh_proj_'+em)||'[]')}catch{projects=[]}P=null;renderProjs();setView(innerWidth<900?'build':'agents')}
 const saveProj=()=>{try{LS.setItem('bmh_proj_'+USER,JSON.stringify(projects))}catch{}};
