@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Olewin AI </title>
+<html lang="en"><head><meta charset="utf-8"><title>Olewin AI</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#0b1220;--panel:#111a2b;--card:#152038;--line:#233250;--tx:#e6eefc;--dim:#8da2c4;--a:#0089ff;--ok:#22c58b;--bad:#ff5a6e}
@@ -134,10 +134,12 @@ h4{margin:0 0 8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;c
 .el{display:flex;min-height:100%}.eltree{flex:1;min-width:0;overflow:auto}.elside{width:230px;border-left:1px solid var(--line);padding:8px 12px;overflow:auto}.tn{white-space:nowrap;cursor:pointer;padding:1px 6px}.tn:hover,.tn.on{background:color-mix(in srgb,var(--a) 16%,transparent)}.cr{display:inline-block;width:14px;color:var(--dim)}.tg{color:#c678dd}.at{color:#d19a66}.tx{color:var(--dim)}
 .au{padding:6px 14px;display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line)}.au.ok{color:var(--ok)}.au.no{color:#f5a623}
 @media(max-width:899px){.elside{display:none}#dbg{height:280px}}
+.mdl{display:none;position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);align-items:center;justify-content:center;padding:16px}.mdl.on{display:flex}.mp2{width:min(480px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;max-height:92dvh;overflow:auto}.mp2 h3{margin:0 0 6px}.mp2 label{display:block;font-size:12px;color:var(--dim);margin-top:10px}.brow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.brow .btn{flex:1}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);max-width:92vw;background:var(--panel);border:1px solid var(--bad);color:var(--tx);padding:10px 14px;border-radius:12px;z-index:100;display:none;box-shadow:0 10px 40px rgba(0,0,0,.4)}
 </style></head><body>
 <div id="login"><form class="lc" id="lf">
 <div class="logo" style="justify-content:center;font-size:18px"><span class="lg" data-ic="zap"></span>Olewin AI</div>
-<p style="text-align:center;color:var(--dim);margin:6px 0 0"> Super Intelligence Tool</p>
+<p style="text-align:center;color:var(--dim);margin:6px 0 0">Superintelligence tool - autonomous AI agents that build your product</p>
 <div class="seg"><button type="button" class="on" id="m1">Sign in</button><button type="button" id="m2">Create account</button></div>
 <input class="in" id="em" type="email" placeholder="Email" autocomplete="username" required>
 <input class="in" id="pw" type="password" placeholder="Password (min 8 characters)" autocomplete="current-password" required minlength="8">
@@ -148,9 +150,14 @@ h4{margin:0 0 8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;c
 <p id="stw" style="text-align:center;font-size:12px;color:#f5a623;margin:10px 0 0;display:none">Browser storage is blocked here, so accounts last only until you close this page.</p>
 <p style="text-align:center;font-size:12px;color:var(--dim);margin:14px 0 0">Demo: <b>demo@bmh.ai</b> / <b>BmhDemo#2026</b><br><span id="modeb">Checking mode...</span></p>
 </form></div>
+<div id="toast"></div>
+<div id="aim" class="mdl"><div class="mp2"><h3>Connect an AI model</h3><p style="color:var(--dim);font-size:13px;margin:0">Without a model the agents write <b>sample text that is not based on your prompt</b>. Connect any OpenAI-compatible model so every agent writes real output for your request. Your key stays in this browser and is sent only to the provider you choose.</p>
+<label>Provider</label><select id="ai-prov" class="sel" style="width:100%"><option value="groq">Groq (fast, free tier)</option><option value="openai">OpenAI</option><option value="deepseek">DeepSeek</option><option value="openrouter">OpenRouter</option><option value="ollama">Ollama (local, free)</option><option value="custom">Custom</option></select>
+<label>Base URL</label><input id="ai-base" class="in"><label>API key</label><input id="ai-key" class="in" type="password" placeholder="Not needed for Ollama" autocomplete="off"><label>Model</label><input id="ai-model" class="in">
+<div id="ai-msg" style="min-height:20px;margin-top:8px;font-size:13px"></div><div class="brow"><button class="btn ghost" id="ai-test">Test</button><button class="btn ghost" id="ai-clear">Remove</button><button class="btn" id="ai-save">Save</button><button class="btn ghost" id="ai-x">Close</button></div></div></div>
 <div id="app">
 <header class="top"><div class="logo"><span class="lg" data-ic="zap"></span><span>Olewin AI</span></div><div id="pname" class="pname"></div><span class="sp"></span>
-<span id="who" class="who"></span><button class="ibtn" id="th" title="Theme" data-ic="sun"></button><button class="ibtn" id="out" title="Logout" data-ic="logout"></button></header>
+<button class="chip" id="aichip" style="cursor:pointer;background:none">Demo model</button><span id="who" class="who"></span><button class="ibtn" id="th" title="Theme" data-ic="sun"></button><button class="ibtn" id="out" title="Logout" data-ic="logout"></button></header>
 <div id="gp"><i></i></div>
 <div class="shell">
 <aside id="left">
@@ -163,7 +170,7 @@ h4{margin:0 0 8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;c
 </aside>
 <section id="main">
  <nav class="tabs"><button data-v="agents" class="on"><i data-ic="grid"></i>Agents</button><button data-v="code"><i data-ic="code"></i>Code</button><button data-v="prev"><i data-ic="phone"></i>Device Lab</button><button data-v="social"><i data-ic="mega"></i>Social</button></nav>
- <div id="pagents" class="pane on"><div class="atool"><label><input type="checkbox" id="cin" checked> Cinematic windows</label><button class="btn ghost sm" id="minall">Minimize all</button><span>Double-click a window or use its expand button to maximize it.</span></div>
+ <div id="pagents" class="pane on"><div class="atool"><label><input type="checkbox" id="cin" checked> Cinematic windows</label><label><input type="checkbox" id="par"> Run agents in parallel (faster)</label><button class="btn ghost sm" id="minall">Minimize all</button><span>Agents run one after another. Double-click a window to maximize it.</span></div>
   <div id="agwrap"><div id="empty" class="empty"><div class="row"><i data-ic="pen"></i><i data-ic="layout"></i><i data-ic="server"></i><i data-ic="database"></i><i data-ic="lock"></i><i data-ic="rocket"></i></div><b style="color:var(--tx)">No project yet</b><br>Type a prompt and the agent windows will open, work, and minimize into the grid.</div><div id="aginner"></div></div></div>
  <div id="pcode" class="pane"><div class="cwrap"><div class="tree" id="tree"></div><div class="ed"><div class="edh"><i data-ic="file"></i><b id="edn">No file yet</b><span class="chip" id="eds"></span><span class="sp"></span><label style="color:var(--dim)"><input type="checkbox" id="fol" checked> Follow</label><button class="ibtn" id="edc" title="Copy" data-ic="copy" style="width:30px;height:30px"></button></div><div class="ec" id="ec"></div></div></div><div class="term" id="term"></div></div>
  <div id="pprev" class="pane"><div class="row" id="pchips"></div>
@@ -193,7 +200,7 @@ function plan(p){p=p.toLowerCase();let cat='generic',k;
 const NM=p=>{let n=p.replace(/^(please\s+)?(create|build|make|i need|i want|develop)\s+(?:(?:me\s+)?(?:an|a)\s+)?/i,'').replace(/[.!?]+$/,'').trim().slice(0,36)||'My App';return n.charAt(0).toUpperCase()+n.slice(1)};
 const ENT={social:'post',shop:'product',edu:'course',ads:'campaign',small:'page',enterprise:'order',generic:'item'};
 const TPL={
-spec:(N,E,e,c)=>`# ${N} - Product Spec\n\nGoal\n  Launch a production-ready ${c} product for web, iOS and Android.\n\nUsers\n  - Visitor: browses without an account\n  - Member: signs in, creates and manages ${e}s\n  - Admin: moderates content, sees analytics\n\nCore features\n${(FEATS[c]||FEATS.generic).map(x=>'  - '+x).join('\n')}\n\nNon-functional\n  - p95 latency < 200 ms, 99.9% uptime\n  - WCAG AA, GDPR, data encrypted at rest\n\nMilestones\n  1. UX + API contract   2. Build   3. QA + security   4. Launch`,
+spec:(N,E,e,c)=>`# ${N} - Product Spec\n\nRequest\n  \"${PROMPT}\"\n\nGoal\n  Launch a production-ready ${c} product for web, iOS and Android.\n\nUsers\n  - Visitor: browses without an account\n  - Member: signs in, creates and manages ${e}s\n  - Admin: moderates content, sees analytics\n\nCore features\n${featList(c).map(x=>'  - '+x).join('\n')}\n\nNon-functional\n  - p95 latency < 200 ms, 99.9% uptime\n  - WCAG AA, GDPR, data encrypted at rest\n\nMilestones\n  1. UX + API contract   2. Build   3. QA + security   4. Launch`,
 fe:(N,E,e)=>`// app/page.jsx  -  ${N}\nimport { useEffect, useState } from "react";\nimport Layout from "@/components/Layout";\nimport ${E}Card from "@/components/${E}Card";\n\nexport default function Home() {\n  const [items, setItems] = useState([]);\n  const [loading, setLoading] = useState(true);\n\n  useEffect(() => {\n    fetch("/api/${e}s")\n      .then((r) => r.json())\n      .then(setItems)\n      .finally(() => setLoading(false));\n  }, []);\n\n  return (\n    <Layout title="${N}">\n      {loading ? <Skeleton /> : items.map((i) => (\n        <${E}Card key={i.id} {...i} />\n      ))}\n    </Layout>\n  );\n}`,
 be:(N,E,e)=>`// server/routes.js  -  ${N} API\nconst router = require("express").Router();\nconst { z } = require("zod");\nconst { requireAuth } = require("./auth");\nconst db = require("./db");\n\nconst schema = z.object({ title: z.string().min(1), body: z.string().optional() });\n\nrouter.get("/${e}s", async (req, res) => {\n  const rows = await db.${e}.findMany({ take: 50, orderBy: { createdAt: "desc" } });\n  res.json(rows);\n});\n\nrouter.post("/${e}s", requireAuth, async (req, res) => {\n  const data = schema.parse(req.body);\n  const row = await db.${e}.create({ data: { ...data, ownerId: req.user.id } });\n  res.status(201).json(row);\n});\n\nmodule.exports = router;`,
 db:(N,E,e)=>`-- db/schema.sql  -  ${N}\nCREATE TABLE users (\n  id          UUID PRIMARY KEY,\n  email       TEXT UNIQUE NOT NULL,\n  pass_hash   TEXT NOT NULL,\n  role        TEXT DEFAULT 'member',\n  created_at  TIMESTAMPTZ DEFAULT now()\n);\n\nCREATE TABLE ${e}s (\n  id          UUID PRIMARY KEY,\n  owner_id    UUID REFERENCES users(id) ON DELETE CASCADE,\n  title       TEXT NOT NULL,\n  body        TEXT,\n  status      TEXT DEFAULT 'active',\n  created_at  TIMESTAMPTZ DEFAULT now()\n);\n\nCREATE INDEX idx_${e}s_owner ON ${e}s(owner_id, created_at DESC);`,
@@ -208,9 +215,19 @@ dep:(N)=>`# Dockerfile  -  ${N}\nFROM node:20-alpine AS build\nWORKDIR /app\nCOP
 content:(N)=>`# Content strategy - ${N}\n\nPillars\n  1. Education   2. Behind the scenes   3. Offers\n\nCadence\n  4 short videos / week, 2 long videos / month\n\nSEO\n  40 target keywords, optimised titles and thumbnails\n\nMetrics\n  CTR, average view duration, subscribers, conversions`};
 const CMDS={design:['$ export design tokens  ->  design-system.json'],fe:['$ npm install next react bootstrap','$ next build  ->  compiled successfully (14 routes)'],be:['$ npm install express zod helmet','$ node --test  ->  24 passed'],db:['$ prisma migrate dev  ->  3 migrations applied','$ prisma db seed  ->  500 rows'],auth:['$ npm test auth  ->  12 passed'],pay:['$ stripe listen  ->  webhook signature verified'],qa:['$ playwright test  ->  58 passed'],sec:['$ npm audit  ->  0 critical','OK  OWASP top-10 checks passed'],mon:['$ grafana import  ->  4 dashboards, 6 alerts'],analytics:['$ register event schema  ->  12 events'],docs:['$ openapi lint  ->  valid'],dep:['$ docker build -t app .  ->  built','$ kubectl rollout status  ->  deployed'],social:['$ scheduler  ->  posts queued']};
 
+let PROMPT='';const setPrompt=p=>{PROMPT=String(p||'')};
+const STOP=new Set('create build make need want develop please app apps application website site for with and the that this from your you can has have using use new simple small large an of to in on me my our'.split(' '));
+const kws=()=>[...new Set(PROMPT.toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(w=>w.length>3&&!STOP.has(w)))].slice(0,4).map(w=>w[0].toUpperCase()+w.slice(1));
+const featList=c=>c==='generic'&&kws().length>=2?kws():(FEATS[c]||FEATS.generic);
+const PLANNER=`You are the planner of an autonomous AI software agency. Given a business or product request, decide which specialist agents (stages) are needed, in order.
+Return ONLY valid JSON, no markdown: {"name":"short project name","category":"e.g. social media, e-commerce, education","stages":[{"title":"Agent name","kind":"text|design|social","instruction":"one-sentence task"}]}
+Rules: 4 to 16 stages; small businesses need fewer, large platforms more. Include exactly one kind=design stage (UI/UX screens) for any app or website, and one kind=social stage (ready-to-publish posts) when marketing makes sense. All other stages are kind=text.`;
+const RULES={text:'Be concrete and practical, specific to this exact project. Raw text or raw code only, no markdown headings. Max ~450 words.',
+design:'Design 4-8 mobile-first, responsive screens specific to this exact product (splash, intro, login, home, detail, settings...). For EACH screen output exactly one line "=====SCREEN: <name>=====" followed by a COMPLETE self-contained HTML document (inline CSS in a <style> tag, NO JavaScript, no external images - use gradients). Make navigation work by adding data-go="<Screen name>" to every button/link that opens another screen. Use a mobile-first layout with CSS media queries so it also looks good on tablet and desktop. No markdown, no commentary.',
+social:'Write 6-10 ready-to-publish posts for this exact product (X/Twitter, Instagram Reels script, YouTube Shorts script, LinkedIn). For EACH output exactly one line "=====POST: <platform>=====" followed by the post text. No commentary.'};
 const H=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function screens(N,c){
- const col=COL[c]||COL.generic,f=FEATS[c]||FEATS.generic,e=ENT[c]||'item',n=H(N);
+ const col=COL[c]||COL.generic,f=featList(c),e=ENT[c]||'item',n=H(N);
  const I=p=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
  const ico={home:I('<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>'),grid:I('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'),gear:I('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'),bolt:'<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg>'};
  const css=`<style>:root{--c:${col};--bg:#f4f7fb;--cd:#fff;--tx:#152033;--dim:#66758f;--sat:0px;--sab:0px;--sal:0px}[data-theme=dark]{--bg:#0e1522;--cd:#18223a;--tx:#e8eefc;--dim:#93a3c4}*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}body{background:var(--bg);color:var(--tx);min-height:100vh;display:flex;flex-direction:column;padding-left:var(--sal)}h1{font-size:26px;margin-bottom:8px}h2{font-size:18px;margin:16px 0 10px}.dim{color:var(--dim);font-size:14px}.center{text-align:center}.bar{display:flex;align-items:center;gap:12px;padding:calc(14px + var(--sat)) 18px 14px;font-weight:700;background:var(--c);color:#fff}.sp{flex:1}.ibtn{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.2);color:#fff;font-size:22px;cursor:pointer}.wrap{width:100%;max-width:1100px;margin:0 auto;padding:18px;flex:1}.wrap.top{padding-top:calc(24px + var(--sat))}.narrow{max-width:460px}.btn{display:block;background:var(--c);color:#fff;text-align:center;padding:14px;border-radius:12px;font-weight:600;margin-top:16px;cursor:pointer}.lnk{color:var(--c);cursor:pointer}.card{background:var(--cd);border-radius:14px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.08);cursor:pointer}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.thumb{height:90px;border-radius:10px;background:linear-gradient(135deg,var(--c),rgba(255,255,255,.25));margin-bottom:8px}.hero2{height:200px;border-radius:16px;background:linear-gradient(135deg,var(--c),rgba(0,0,0,.25));margin-bottom:14px}.full{flex:1;display:grid;place-items:center;text-align:center;background:var(--c);color:#fff;padding:var(--sat) 24px 24px}.pill{display:inline-block;background:var(--c);color:#fff;border-radius:99px;padding:4px 12px;font-size:12px;margin-bottom:12px}label{display:block;font-size:13px;margin:12px 0 4px;color:var(--dim)}input[type=email],input[type=password],input.search{width:100%;padding:13px;border-radius:12px;border:1px solid rgba(128,128,128,.35);background:var(--cd);color:var(--tx);font-size:16px}.row{display:flex;justify-content:space-between;align-items:center;background:var(--cd);padding:14px;border-radius:12px;margin-bottom:8px;margin-top:0;color:var(--tx);font-size:15px}.tabs{display:flex;position:sticky;bottom:0;background:var(--cd);border-top:1px solid rgba(128,128,128,.2);padding:8px 0 calc(8px + var(--sab));margin-top:auto}.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--dim);cursor:pointer;padding:6px}.tabs a.on{color:var(--c);font-weight:700}@media(min-width:760px){h1{font-size:34px}.g{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.hero{text-align:center;padding-top:64px}}</style>`;
@@ -228,7 +245,7 @@ function content(key,kind,N,c){const e=ENT[c]||'item',E=e[0].toUpperCase()+e.sli
  if(kind==='design')return screens(N,c);
  if(kind==='social')return POSTS(N).map(p=>`=====POST: ${p[0]}=====\n${p[1]}\n`).join('');
  return (TPL[key]||TPL.spec)(N,E,e,c)}
-return{FEATS,COL,ENT,CAT,plan,NM,TPL,CMDS,screens,POSTS,content};
+return{FEATS,COL,ENT,CAT,plan,NM,TPL,CMDS,screens,POSTS,content,setPrompt,featList,PLANNER,RULES};
 })();
 if(typeof module!=='undefined')module.exports=GEN;
 
@@ -243,7 +260,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms)),J={'Content-Type':'application/
 let MODE='local',SRV=null,spd=1,P=null,projects=[],view='build',busy=false,USER=null,sigs={},authMode='login',bad=0,lock=0;
 /* ---------- storage (works even if the browser blocks it) ---------- */
 const MEM={};const LS={getItem:k=>{try{return window.localStorage.getItem(k)}catch(e){return k in MEM?MEM[k]:null}},setItem:(k,v)=>{try{window.localStorage.setItem(k,v)}catch(e){MEM[k]=String(v)}},removeItem:k=>{try{window.localStorage.removeItem(k)}catch(e){delete MEM[k]}}};
-window.addEventListener('error',e=>{const el=document.getElementById('err');if(el)el.textContent='Script error: '+e.message});
+window.addEventListener('error',e=>{const el=document.getElementById('err');if(el)el.textContent='Script error: '+e.message;if(typeof toast==='function')toast('Error: '+e.message)});
 try{window.localStorage.setItem('_t','1');window.localStorage.removeItem('_t')}catch(e){$('#stw').style.display='block'}
 /* ---------- accounts: server mode (real) or local demo mode ---------- */
 const getU=()=>{try{return JSON.parse(LS.getItem('bmh_users')||'{}')}catch{return{}}};
@@ -262,7 +279,7 @@ async function doAuth(){const em=$('#em').value.trim().toLowerCase(),pw=$('#pw')
 async function enter(em){USER=em;$('#login').style.display='none';$('#app').style.display='flex';$('#who').textContent=em+(MODE==='server'?(SRV&&SRV.live?' - LIVE '+SRV.model:' - demo model'):' - local');
  if(MODE==='server'){try{projects=(await (await fetch('/api/projects')).json()).projects.map(x=>({id:x.id,sid:x.id,name:x.name,done:x.status==='done',agents:null}))}catch{projects=[]}}
  else{LS.setItem('bmh_session',em);try{projects=JSON.parse(LS.getItem('bmh_proj_'+em)||'[]')}catch{projects=[]}}
- P=null;renderProjs();setView(innerWidth<900?'build':'agents')}
+ aiChip();P=null;renderProjs();setView(innerWidth<900?'build':'agents')}
 const saveProj=()=>{if(MODE==='server')return;try{LS.setItem('bmh_proj_'+USER,JSON.stringify(projects,(k,v)=>k==='win'||k==='tl'?undefined:v))}catch{}};
 $('#out').onclick=async()=>{if(MODE==='server')await fetch('/api/logout',{method:'POST',headers:J,body:'{}'});else LS.removeItem('bmh_session');location.reload()};
 const setTheme=t=>{document.documentElement.dataset.theme=t;LS.setItem('bmh_theme',t);$('#th').innerHTML=ic(t==='dark'?'sun':'moon')};
@@ -274,7 +291,7 @@ async function detect(){try{const r=await fetch('/api/me',{headers:{Accept:'appl
 /* ---------- agents ---------- */
 function mkAgents(list){const keys=list.map(s=>s.key),known=keys.every((k,i)=>CAT[k]&&keys.indexOf(k)===i);
  return list.map((s,i)=>{const c=CAT[s.key];let deps=[];if(known){deps=c[4].map(d=>keys.indexOf(d)).filter(x=>x>=0&&x<i);if(!deps.length&&i)deps=[i-1]}else if(i)deps=[i-1];
-  const kind=s.kind||(c&&c[3])||'text';return{key:s.key,title:s.title||c[0],icon:c?c[1]:kind==='design'?'pen':kind==='social'?'mega':'spec',file:c?c[2]:String(s.title||'output').toLowerCase().replace(/\W+/g,'-')+'.md',kind,status:s.out&&s.status==='done'?'done':'pending',out:s.out||'',p:s.out?1:0,deps}})}
+  const kind=s.kind||(c&&c[3])||'text';return{key:s.key,title:s.title||c[0],icon:c?c[1]:kind==='design'?'pen':kind==='social'?'mega':'spec',file:c?c[2]:String(s.title||'output').toLowerCase().replace(/\W+/g,'-')+'.md',kind,instruction:s.instruction||'',status:s.out&&s.status==='done'?'done':'pending',out:s.out||'',p:s.out?1:0,deps}})}
 const log=t=>P.logs.push(t);
 async function work(a,i){const txt=GEN.content(a.key,a.kind,P.name,P.cat);a.status='running';log('> '+a.title+' started');const cm=CMDS[a.key]||[],step=a.kind==='design'?18:5;let k=0,did=false;
  while(k<txt.length){k=Math.min(txt.length,k+Math.max(1,Math.round(step*spd*(.6+Math.random()*.8))));a.out=txt.slice(0,k);a.p=k/txt.length;if(!did&&a.p>.5&&cm[0]){did=true;log(cm[0])}await sleep(40)}
@@ -285,21 +302,35 @@ async function workS(a,i){a.status='running';log('> '+a.title+' started');
  while(true){const{done,value}=await rd.read();if(done)break;a.out+=dc.decode(value,{stream:true});a.p=Math.min(.95,a.out.length/(a.kind==='design'?7000:1200))}
  if(a.out.includes('[[ERROR]]')){a.status='error';log('ERR '+a.title);return}
  a.p=1;(CMDS[a.key]||[]).forEach(log);a.status='done';log('OK '+a.title+' finished')}
-function schedule(){return new Promise(res=>{const ag=P.agents;const ready=a=>a.status==='pending'&&a.deps.every(d=>ag[d].status==='done');
- const tick=()=>{ag.forEach((a,i)=>{if(ready(a)){a.status='running';(MODE==='server'?workS:work)(a,i).catch(e=>{a.status='error';log('ERR '+a.title+': '+e.message)}).then(tick)}});if(!ag.some(a=>a.status==='running')&&!ag.some(ready))res()};tick()})}
-async function build(prompt){if(busy||!prompt)return;busy=true;$('#send').disabled=true;const auto=$('#auto').checked;
+let seqMode=true;
+const pickWork=()=>llmOn()?workLive:MODE==='server'?workS:work;
+function schedule(){return seqMode?runSeq():runPar()}
+async function runSeq(){const ag=P.agents;
+ for(let i=0;i<ag.length;i++){const a=ag[i];if(a.status==='done')continue;
+  if(cinema&&pin<0){spot=i;setRects();await sleep(900/spd)}               // window pops open and maximizes
+  a.status='running';try{await pickWork()(a,i)}catch(e){a.status='error';log('ERR '+a.title+': '+e.message);toast(e.message)}
+  if(a.status!=='done')break;
+  if(cinema&&pin<0){await sleep(600/spd);spot=-1;setRects();await sleep(900/spd)}}  // then minimizes into the grid
+ if(pin<0&&spot>=0){spot=-1;setRects()}}
+function runPar(){return new Promise(res=>{const ag=P.agents;const ready=a=>a.status==='pending'&&a.deps.every(d=>ag[d].status==='done');
+ const tick=()=>{ag.forEach((a,i)=>{if(ready(a)){a.status='running';pickWork()(a,i).catch(e=>{a.status='error';log('ERR '+a.title+': '+e.message);toast(e.message)}).then(tick)}});if(!ag.some(a=>a.status==='running')&&!ag.some(ready))res()};tick()})}
+async function build(prompt){if(busy||!prompt)return;busy=true;$('#send').disabled=true;const auto=$('#auto').checked;GEN.setPrompt(prompt);
  try{
   if(MODE==='server'){const r=await fetch('/api/projects',{method:'POST',headers:J,body:JSON.stringify({prompt})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Planner failed');const pr=d.project;
    P={id:pr.id,sid:pr.id,name:pr.name,prompt,cat:pr.cat,logs:[],pstat:{},auto,agents:mkAgents(pr.stages)}}
-  else{const pl=plan(prompt);P={id:Date.now(),name:NM(prompt),prompt,cat:pl.cat,logs:[],pstat:{},auto,agents:mkAgents(pl.keys.map(k=>({key:k,title:CAT[k][0],kind:CAT[k][3]})))}}
+  else{let live=null;
+   if(llmOn()){let raw;try{raw=await collectLLM([{role:'system',content:GEN.PLANNER},{role:'user',content:prompt}],1500)}catch(e){throw new Error('AI planner failed: '+e.message)}
+    try{const m=raw.match(/\{[\s\S]*\}/),j=m&&JSON.parse(m[0]);if(j&&Array.isArray(j.stages)&&j.stages.length>=4)live={name:String(j.name||NM(prompt)).slice(0,60),cat:String(j.category||'generic').slice(0,30),stages:j.stages.slice(0,16).map(s=>({key:'live',title:String(s.title).slice(0,60),kind:['text','design','social'].includes(s.kind)?s.kind:'text',instruction:String(s.instruction||s.title).slice(0,300)}))}}catch(e){}}
+   if(live)P={id:Date.now(),name:live.name,prompt,cat:live.cat,logs:[],pstat:{},auto,agents:mkAgents(live.stages)};
+   else{const pl=plan(prompt);P={id:Date.now(),name:NM(prompt),prompt,cat:pl.cat,logs:[],pstat:{},auto,agents:mkAgents(pl.keys.map(k=>({key:k,title:CAT[k][0],kind:CAT[k][3]})))}}}
   projects.unshift(P);log('Planner: '+P.agents.length+' agents selected for a '+P.cat+' project');mount();setView(innerWidth<900?'agents':view==='build'?'agents':view);
-  if(cinema)cinemaLoop();
+  if(cinema&&!seqMode)cinemaLoop();
   await schedule();
-  log('LIVE  https://'+P.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.bmh.app');
+  log('LIVE  https://'+P.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.olewin.app');
   if(MODE==='server'){await fetch('/api/social',{method:'POST',headers:J,body:JSON.stringify({projectId:P.sid,action:'generate',auto})});P.srvSig=''}
   else if(auto){postsOf().forEach((_,i)=>P.pstat[i]='published');log('OK posts sent to connected accounts (demo)')}
   P.done=true;saveProj();renderProjs()}
- catch(e){$('#err').textContent='';alert('Could not build: '+e.message)}
+ catch(e){toast('Could not build: '+e.message)}
  busy=false;$('#send').disabled=false}
 $('#send').onclick=()=>{const v=$('#pr').value.trim();if(v){$('#pr').value='';build(v)}};
 $('#pr').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#send').click()}};
@@ -309,7 +340,7 @@ $$('#chips button').forEach(b=>b.onclick=()=>{$('#pr').value='Create a '+b.textC
 function setView(v){if(innerWidth>=900&&v==='build')v='agents';view=v;document.body.dataset.view=v;$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p'+v));$$('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));sigs={};render();if(v==='agents')requestAnimationFrame(()=>setRects())}
 $$('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
 addEventListener('resize',()=>{if(innerWidth>=900&&view==='build')setView('agents');else{sigs={};render();if(view==='agents')remount()}});
-function mount(){sigs={};logN=0;selFile=null;selScreen=0;dbgReset();$('#term').innerHTML='';mountWins();
+function mount(){GEN.setPrompt(P.prompt||'');sigs={};logN=0;selFile=null;selScreen=0;dbgReset();$('#term').innerHTML='';mountWins();
  $('#tl').innerHTML=P.agents.map((a,i)=>`<div class="tl pending" data-i="${i}"><span class="tic">${ic(a.icon)}</span><span class="tn">${esc(a.title)}</span><span class="ts">${ic('clock')}</span></div>`).join('');
  $$('.tl').forEach(el=>{const a=P.agents[+el.dataset.i];a.tl={r:el,s:el.querySelector('.ts')};el.onclick=()=>{setView('agents');setTimeout(()=>toggleMax(+el.dataset.i),innerWidth<900?60:0)}});
  $('#empty').style.display='none';$('#pname').textContent=P.name;renderProjs()}
@@ -351,7 +382,7 @@ async function cinemaLoop(){const id=++cinRun,shown=new Set();
   while(id===cinRun&&pin<0&&(a.status==='running'||Date.now()-t0<(a.status==='done'?1100:1700)/spd))await sleep(100);
   if(pin>=0||id!==cinRun)continue;spot=-1;setRects();await sleep(900/spd)}
  if(id===cinRun&&pin<0&&spot>=0){spot=-1;setRects()}}
-$('#cin').onchange=e=>{cinema=e.target.checked;if(cinema&&P&&busy)cinemaLoop();else{cinRun++;pin=-1;spot=-1;setRects()}};
+$('#cin').onchange=e=>{cinema=e.target.checked;if(cinema&&P&&busy&&!seqMode)cinemaLoop();else if(!cinema){cinRun++;pin=-1;spot=-1;setRects()}};
 $('#minall').onclick=()=>{pin=-1;spot=-1;setRects()};
 /* ---------- render loop ---------- */
 function render(){if(!P)return;
@@ -377,6 +408,38 @@ function renderCode(){const fs=files(),fol=$('#fol').checked;
   ec.innerHTML=cur.text.split('\n').map((l,i)=>`<div><span class="ln">${i+1}</span>${esc(l)}</div>`).join('');if(cur.a.status==='running')ec.lastChild.classList.add('cur');if(bot||fol)ec.scrollTop=ec.scrollHeight}
   $('#edn').textContent=cur.path;$('#eds').className='chip '+cur.a.status;$('#eds').textContent=cur.a.status==='running'?'writing...':'saved';$('#edc').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(cur.text)}
  const t=$('#term');while(logN<P.logs.length){const l=P.logs[logN++],d=document.createElement('div');d.className=l[0]==='$'?'c':l.startsWith('OK')||l.startsWith('LIVE')?'o':'d';d.textContent=l;t.appendChild(d)}t.scrollTop=t.scrollHeight}
+
+/* ---------- real AI from the browser (any OpenAI-compatible API) ---------- */
+const LLMP={groq:['https://api.groq.com/openai/v1','llama-3.3-70b-versatile'],openai:['https://api.openai.com/v1','gpt-4o-mini'],deepseek:['https://api.deepseek.com/v1','deepseek-chat'],openrouter:['https://openrouter.ai/api/v1','meta-llama/llama-3.3-70b-instruct'],ollama:['http://localhost:11434/v1','llama3.1'],custom:['','']};
+const llmCfg=()=>{try{return JSON.parse(LS.getItem('bmh_llm')||'null')}catch{return null}},llmOn=()=>MODE==='local'&&!!llmCfg();
+let toastT;function toast(m){const el=$('#toast');el.textContent=m;el.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>el.style.display='none',7000)}
+function aiChip(){const c=llmCfg(),el=$('#aichip');let on=false,txt='Demo model - connect AI';if(MODE==='server'){on=!!(SRV&&SRV.live);txt=on?'AI: '+SRV.model:'Demo model'}else if(c){on=true;txt='AI: '+c.model}el.textContent=txt;el.className='chip '+(on?'done':'running')}
+async function* llmStream(messages,maxTokens){const c=llmCfg();
+ let r;try{r=await fetch(c.base.replace(/\/$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(c.key||'none')},body:JSON.stringify({model:c.model,stream:true,temperature:.4,max_tokens:maxTokens,messages})})}
+ catch(e){throw new Error('Cannot reach the AI provider ('+e.message+'). Check the URL, your internet, or CORS settings.')}
+ if(!r.ok){const tx=(await r.text()).slice(0,180);throw new Error('AI API '+r.status+(r.status===401?' (invalid API key)':'')+': '+tx)}
+ const rd=r.body.getReader(),dc=new TextDecoder();let buf='';
+ while(true){const{done,value}=await rd.read();if(done)break;buf+=dc.decode(value,{stream:true});const ls=buf.split('\n');buf=ls.pop();
+  for(const l of ls){if(!l.startsWith('data:'))continue;const d=l.slice(5).trim();if(!d||d==='[DONE]')continue;try{const t=JSON.parse(d).choices?.[0]?.delta?.content;if(t)yield t}catch{}}}}
+async function collectLLM(m,n){let s='';for await(const t of llmStream(m,n))s+=t;return s}
+function stageMsgs(a){const ctx=a.deps.map(d=>`## ${P.agents[d].title}\n${P.agents[d].out.slice(0,P.agents[d].kind==='text'?1500:500)}`).join('\n\n')||'(none yet)';
+ return[{role:'system',content:`You are the "${a.title}" agent in a multi-agent product factory building: "${P.name}". ${GEN.RULES[a.kind]||GEN.RULES.text}`},{role:'user',content:`PROJECT REQUEST: ${P.prompt}\n\nYOUR TASK: ${a.instruction||a.title+' for this project'}\n\nWORK DONE BY PREVIOUS AGENTS:\n${ctx}`}]}
+async function workLive(a,i){a.status='running';log('> '+a.title+' started (AI)');a.out='';
+ for await(const t of llmStream(stageMsgs(a),a.kind==='design'?6000:a.kind==='social'?2000:1400)){a.out+=t;a.p=Math.min(.95,a.out.length/(a.kind==='design'?7000:1200))}
+ if(!a.out.trim())throw new Error('The AI returned an empty answer for '+a.title);a.p=1;a.status='done';log('OK '+a.title+' finished')}
+$('#aichip').onclick=()=>{if(MODE==='server'){toast(SRV&&SRV.live?'Server AI model: '+SRV.model:'Server mode: set LLM_API_KEY on the server (see README) to use a real AI model.');return}
+ const c=llmCfg()||{prov:'groq',base:LLMP.groq[0],model:LLMP.groq[1],key:''};$('#ai-prov').value=c.prov||'custom';$('#ai-base').value=c.base;$('#ai-model').value=c.model;$('#ai-key').value=c.key||'';$('#ai-msg').textContent='';$('#aim').classList.add('on')};
+$('#ai-prov').onchange=e=>{const p=LLMP[e.target.value];$('#ai-base').value=p[0];$('#ai-model').value=p[1]};
+$('#ai-x').onclick=()=>$('#aim').classList.remove('on');
+$('#ai-clear').onclick=()=>{LS.removeItem('bmh_llm');aiChip();$('#ai-msg').style.color='var(--dim)';$('#ai-msg').textContent='Removed. Agents will use the sample demo model.'};
+const readCfg=()=>({prov:$('#ai-prov').value,base:$('#ai-base').value.trim(),key:$('#ai-key').value.trim(),model:$('#ai-model').value.trim()});
+$('#ai-save').onclick=()=>{const c=readCfg(),m=$('#ai-msg');m.style.color='var(--bad)';if(!/^https?:\/\//.test(c.base))return m.textContent='Enter a valid Base URL';if(!c.model)return m.textContent='Enter a model name';if(!c.key&&c.prov!=='ollama')return m.textContent='Enter your API key';
+ LS.setItem('bmh_llm',JSON.stringify(c));aiChip();m.style.color='var(--ok)';m.textContent='Saved. New builds will use '+c.model+'.';setTimeout(()=>$('#aim').classList.remove('on'),900)};
+$('#ai-test').onclick=async()=>{const c=readCfg(),m=$('#ai-msg');m.style.color='var(--dim)';m.textContent='Testing...';
+ try{const r=await fetch(c.base.replace(/\/$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(c.key||'none')},body:JSON.stringify({model:c.model,max_tokens:8,messages:[{role:'user',content:'Reply with OK'}]})});
+  const tx=await r.text();if(!r.ok)throw new Error(r.status+' '+tx.slice(0,140));const j=JSON.parse(tx);m.style.color='var(--ok)';m.textContent='Connected. Model replied: '+(j.choices?.[0]?.message?.content||'').slice(0,40)}
+ catch(e){m.style.color='var(--bad)';m.textContent='Failed: '+e.message}};
+$('#par').onchange=e=>{if(busy){e.target.checked=!seqMode;return}seqMode=!e.target.checked};
 
 /* ---------- Device Lab: realistic device frames + debug tools ---------- */
 const DV={
@@ -408,7 +471,7 @@ function devFrame(k,land,id,url,title){const d=DV[k];if(d.t==='mac'||d.t==='win'
 function deskFrame(d,id,url,title){const vw=d.w,vh=d.h,mac=d.t==='mac',chrome=78,menu=mac?26:0,task=mac?0:40,sh=menu+chrome+vh+task;
  const bar=`<div class="tstrip">${mac?'<span class="tlg"><i class="r"></i><i class="y"></i><i class="g"></i></span>':''}<span class="tab">${esc(title)}</span><span class="plus">+</span>${mac?'':'<span class="wc"><i>&minus;</i><i>&#9633;</i><i>&times;</i></span>'}</div><div class="addr"><span class="nv">&lsaquo; &rsaquo; &#8635;</span><span class="url">${LOCK}${esc(url)}</span></div>`;
  const fr=`<iframe class="fr" data-id="${id}" sandbox="allow-scripts" title="${d.n}" style="width:${vw}px;height:${vh}px"></iframe>`;
- if(mac){const W=vw+28+110,H=sh+28+14;return{W,H,sat:0,sab:0,sal:0,html:`<div style="width:${W}px;height:${H}px;display:flex;flex-direction:column;align-items:center"><div class="lid" style="width:${vw+28}px;padding:14px;border-radius:20px 20px 6px 6px"><div class="scr" data-fid="${id}" style="width:${vw}px;height:${sh}px;border-radius:6px;background:#1c2433"><div class="mbar"><b>BMH</b><span>Chrome</span><span>File</span><span>Edit</span><span>View</span><span>History</span><span class="sp"></span><span>9:41</span></div><i class="mnotch"></i><div class="bwin">${bar}${fr}</div></div></div><div class="mbase" style="width:${vw+28+110}px"></div></div>`}}
+ if(mac){const W=vw+28+110,H=sh+28+14;return{W,H,sat:0,sab:0,sal:0,html:`<div style="width:${W}px;height:${H}px;display:flex;flex-direction:column;align-items:center"><div class="lid" style="width:${vw+28}px;padding:14px;border-radius:20px 20px 6px 6px"><div class="scr" data-fid="${id}" style="width:${vw}px;height:${sh}px;border-radius:6px;background:#1c2433"><div class="mbar"><b>Olewin</b><span>Chrome</span><span>File</span><span>Edit</span><span>View</span><span>History</span><span class="sp"></span><span>9:41</span></div><i class="mnotch"></i><div class="bwin">${bar}${fr}</div></div></div><div class="mbase" style="width:${vw+28+110}px"></div></div>`}}
  const W=vw+36,H=sh+36+50;return{W,H,sat:0,sab:0,sal:0,html:`<div style="width:${W}px;height:${H}px;display:flex;flex-direction:column;align-items:center"><div class="mon" style="width:${W}px;padding:18px;border-radius:16px"><div class="scr" data-fid="${id}" style="width:${vw}px;height:${sh}px;background:#1c2433"><div class="bwin">${bar}${fr}</div><div class="task"><i></i><i></i><i></i><i></i></div></div></div><div class="neck"></div><div class="foot"></div></div>`}}
 /* script injected into the previewed app: console, fetch mock, DOM snapshot, inspector, audit */
 function bridge(cfg){
@@ -445,7 +508,7 @@ function bridge(cfg){
   if(m.t==='eval'){try{P('console',{k:'result',a:[ser((0,eval)(m.code))]})}catch(x){P('console',{k:'error',a:[String(x)]})}}});
  var b=document.body;if(b&&b.getAttribute('data-auto'))setTimeout(function(){P('go',b.getAttribute('data-auto'))},+b.getAttribute('data-delay')||1500);
  P('ready',{title:document.title,w:innerWidth,h:innerHeight,dpr:devicePixelRatio,ua:navigator.userAgent,dark:!!cfg.dark});bind();setTimeout(topC,60)}
-function prep(html,id,f){const cfg={id,sat:f.sat,sab:f.sab,sal:f.sal,dark:lab.dark,titles:FEATS[P.cat]||FEATS.generic};
+function prep(html,id,f){const cfg={id,sat:f.sat,sab:f.sab,sal:f.sal,dark:lab.dark,titles:GEN.featList(P.cat)};
  const h=html.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi,'');
  const inj='<script>('+bridge.toString()+')('+JSON.stringify(cfg)+')<\/script>';
  return /<\/body>/i.test(h)?h.replace(/<\/body>/i,()=>inj+'</body>'):h+inj}
@@ -494,7 +557,7 @@ function renderLab(){const ds=P.agents.find(a=>a.kind==='design'),fe=P.agents.fi
  if(sigs.pv!==sg){sigs.pv=sg;drawStage(cv,cur,live)}
  if(lab.dbg)renderDbg()}
 function drawStage(cv,cur,live){if(!cur){cv.innerHTML='<div class="empty" style="padding-top:90px">Waiting for the UI/UX agent to design the screens...</div>';return}
- const slug=P.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),url='https://'+slug+'.bmh.app/'+cur.n.toLowerCase();
+ const slug=P.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),url='https://'+slug+'.olewin.app/'+cur.n.toLowerCase();
  const keys=lab.cmp?['iphone-15','pixel-8','ipad-pro','macbook']:[lab.dev],fr=keys.map((k,i)=>devFrame(k,lab.land&&!lab.cmp,'f'+i,url,cur.n));frames0=fr[0];
  const AW=cv.clientWidth-24,AH=cv.clientHeight-24;let sc;
  if(lab.cmp){const sw=fr.reduce((s,f)=>s+f.W,0)+28*(fr.length-1),mh=Math.max(...fr.map(f=>f.H));sc=Math.min(AW/sw,AH/mh,1)}else sc=lab.zoom==='fit'?Math.min(AW/fr[0].W,AH/fr[0].H,1):+lab.zoom/100;sc=Math.max(.08,sc);
